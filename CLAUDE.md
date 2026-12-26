@@ -93,11 +93,11 @@ The game alone has about 90 missing-location errors; compare against that baseli
 
 ## Current state (2026-12-26)
 
-- v0.4.3 (not released yet) supports Girl Life 0.9.9.6 only. The game renamed the school and university locations and many
-  variables; v0.3.1 is the last version for 0.9.9.2.
+- Latest release: v0.4.3 (PRs #9, #10, #12 and #13). It supports Girl Life 0.9.9.6 only. The game renamed the school and
+  university locations and many variables; v0.3.1 is the last version for 0.9.9.2.
 - `reconcile_grades` recognises a real lesson by `class['school_<subject>_class_day_<week>'] = 1`, which only
   `attend_class` sets (the mod marks its own credit with 2). Homework raises the same weekly counter as lessons.
-- Latest release: v0.3.1 (PR #5, squash-merged as 2b19655). It added:
+- Previous release: v0.3.1 (PR #5, squash-merged as 2b19655). It added:
   - test path fix, suspension gate, one-click at morning/lunch breaks, macOS build script, Node version
   - restored the 8:00-8:59 "Rush to class" on the school grounds when ghost attendance already ran
   - ghost university credits each lecture once it starts (9:00, 11:00, 13:15)
