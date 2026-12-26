@@ -33,6 +33,10 @@ Requires the reference Girl Life checkout at `../reference/nightly` (for `tools/
 
 Either produces `glss.qsp`.
 
+## 0.4.2 changes
+
+Closing a menu after the one-click school day returns to the end-of-day screen. It used to return to the school hallway at 14:00.
+
 ## 0.4.1 changes
 
 Homework done on the same day no longer removes the automated lesson credit of the subjects that have homework.

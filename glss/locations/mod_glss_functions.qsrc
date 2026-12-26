@@ -65,11 +65,6 @@ end
 !! drained by the normal stat processing of the elapsed time.
 !! ---------------------------------------------------------------------
 if $ARGS[0] = 'auto_day':
-	*clr & cla
-	$menu_loc = 'school_day'
-	$menu_arg = 'short_break'
-	gs 'core_library', 'setloctype', 'public', 'indoors'
-	menu_off = 0
 	killvar 'breaktype'
 
 	gs 'mod_glss_functions', 'day_grades', school_period
@@ -80,21 +75,38 @@ if $ARGS[0] = 'auto_day':
 
 	if hour*60 + minut < 14*60: minut += 14*60 - (hour*60 + minut)
 	school_period = 0
+	glss['day_end_lunch'] = glss_temp_lunch
+	killvar 'glss_temp_lunch'
+	gs 'mod_glss_functions', 'day_end'
+	exit
+end
+
+
+!! ---------------------------------------------------------------------
+!! day_end
+!! The screen after the one-click school day. It is its own menu return
+!! point, so it must only show things and never credit or move the clock.
+!! ---------------------------------------------------------------------
+if $ARGS[0] = 'day_end':
+	*clr & cla
+	$menu_loc = 'mod_glss_functions'
+	$menu_arg = 'day_end'
+	gs 'core_library', 'setloctype', 'public', 'indoors'
+	menu_off = 0
 	gs 'stat'
 
 	$func('wrap', 'header center h3', 'School')
 	'<center><img <<$set_imgh>> src="images/locations/pavlovsk/school/building/gschool_hall0<<rand(0,2)>>.jpg"></center>'
 	'You put your head down and let the school day carry you along: lessons, breaks and hallway chatter blur together until the final bell rings.'
-	if glss_temp_lunch = 1:
+	if glss['day_end_lunch'] = 1:
 		'<i>You ate the bagged lunch from home during the midday break.</i>'
-	elseif glss_temp_lunch = 2:
+	elseif glss['day_end_lunch'] = 2:
 		'<i>You bought lunch at the cafeteria for <<$func(''money'', ''string_price'', 50)>> during the midday break.</i>'
-	elseif glss_temp_lunch = 0:
+	elseif glss['day_end_lunch'] = 0:
 		'<i>You didn''t stop for lunch, so grab something to eat if you''re hungry.</i>'
-	elseif glss_temp_lunch = 3:
+	elseif glss['day_end_lunch'] = 3:
 		'<i>GLSS already provided lunch today.</i>'
 	end
-	killvar 'glss_temp_lunch'
 
 	act 'Head out to the school grounds': gt 'school_grounds', 'main'
 	exit
