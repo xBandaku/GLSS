@@ -92,6 +92,8 @@ if glss['ghost_uni'] = 1 or glss['auto_uni'] = 1:
 	end
 end
 
+gs 'mod_glss_functions', 'skipped_absences'
+
 will_cost = glss_saved_will_cost
 killvar 'glss_saved_will_cost'
 

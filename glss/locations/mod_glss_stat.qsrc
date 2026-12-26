@@ -1,0 +1,7 @@
+# mod_glss_stat
+!! mod_system calls this location after every stat, right after a time jump
+!! was processed and before the mother can react to the absences.
+
+gs 'mod_glss_functions', 'skipped_absences'
+
+--- mod_glss_stat ---------------------------------
