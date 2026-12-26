@@ -28,7 +28,7 @@ jobs:
       - name: Fetch pinned game reference
         run: |
           git init reference/nightly
-          git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git 83b164f64224f1ba88fd409469c1a9379ad34f86
+          git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git e979c25c5568b55879b3cbfe74bc769c913c9605
           git -C reference/nightly checkout --detach FETCH_HEAD
       - name: Install regression test dependencies
         run: npm ci --prefix glss/tests --ignore-scripts

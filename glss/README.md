@@ -1,6 +1,6 @@
 # GLSS: Girl Life School Skip
 
-A mod for Girl Life (English Community Version) that makes the Pavlovsk school routine and the university routine optional. Independent features, all **off by default**, toggled in-game:
+A mod for Girl Life (English Community Version) that makes the Pavlovsk school routine and the university routine optional. Independent features, all **off by default**, toggled in-game. For Girl Life 0.9.9.6.
 
 ## School
 
@@ -21,7 +21,7 @@ A mod for Girl Life (English Community Version) that makes the Pavlovsk school r
 - If manual school work adds classroom credit later that day, GLSS removes its own recorded grade contribution for that subject and refunds its participation cost at the next location or sleep hook. Manual classroom scenes remain available. This cannot correct credit awarded by older versions before the tracking data existed.
 - Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00. Manual meals are not tracked by this guard.
 - One-click actions are only injected when the regular class/exam actions are on screen (checked via `$curacts`), so special morning scenes, campus random events, and interactive NPC hooks are never bypassed.
-- Automated days deliberately skip the social layer of each life stage (`gschool_socialchg`, gossip, classroom events for school; campus events and elective NPC content for university): friendships and story arcs only progress when you attend in person.
+- Automated days deliberately skip the social layer of each life stage (`school_social_standing_1`, gossip, classroom events for school; campus events and elective NPC content for university): friendships and story arcs only progress when you attend in person.
 - Grade/exam credit runs at most once per game day per period, guarding against double-dipping between features that could both fire the same day.
 
 ## Building
@@ -32,6 +32,10 @@ Requires the reference Girl Life checkout at `../reference/nightly` (for `tools/
 - Linux/macOS: run `bash Make_mod.sh` (macOS is untested)
 
 Either produces `glss.qsp`.
+
+## 0.4 changes
+
+GLSS now supports Girl Life 0.9.9.6, and no longer 0.9.9.2. The game renamed its school and university locations, skills, willpower, and school break variables, so on 0.9.9.6 the older mod never offered the one-click school day, usually credited attendance only, and ran on school holidays. Learning Theories 202 now credits its question bonus to its own subject, as the game does.
 
 ## 0.3.1 changes
 
@@ -50,7 +54,7 @@ npm ci --prefix glss/tests --ignore-scripts
 node glss/tests/automation.mjs reference/nightly
 ```
 
-The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It does not replace a full-game test or a 5.7 player test.
+The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It also checks that every location, variable and array key the mod uses exists in the game. It does not replace a full-game test.
 
 ## Installing
 
