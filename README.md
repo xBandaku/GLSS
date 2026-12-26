@@ -52,7 +52,7 @@ Only takes effect together with one of the two university options above. Electiv
 - The social life of each stage (friendships, gossip, cheerleading, classroom events at school; campus events and elective NPC content at university) only progresses when you attend in person.
 - Special morning scenes (principal summons, grade postings, invitations) still play out normally when you show up: the one-click actions never bypass them.
 
-Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00; manual meals are not tracked. If you later earn manual school lesson credit, GLSS removes its recorded automated contribution for that subject and refunds its participation cost at the next location or sleep hook. Existing credit from older mod versions cannot be corrected retroactively.
+Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00; manual meals are not tracked. If you later earn manual school lesson credit, GLSS removes its recorded automated contribution for that subject and refunds its participation cost at the next location or sleep hook. Homework keeps the automated credit. Existing credit from older mod versions cannot be corrected retroactively.
 
 ## Installing
 

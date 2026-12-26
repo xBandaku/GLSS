@@ -16,7 +16,7 @@
 *nl
 '<b>Participation and safeguards</b>'
 'Options can select listening (default), active participation or attendance only separately for school and university. Listening and active participation pay the normal willpower cost; insufficient willpower gives attendance only. PE receives attendance only. Automated lunch runs at most once per day; ghost lunch waits for a hook between 12:00 and 14:00. Manual meals are not tracked.'
-'If you later earn manual school lesson credit, GLSS removes its recorded automated credit for that subject and refunds its participation cost at the next location or sleep hook. Existing credit from older versions cannot be reconciled.'
+'If you later earn manual school lesson credit, GLSS removes its recorded automated credit for that subject and refunds its participation cost at the next location or sleep hook. Homework keeps the automated credit. Existing credit from older versions cannot be reconciled.'
 *nl
 '<b>What school automation does not do</b>'
 'Automated school days skip the school''s social life: friendships, gossip, cheerleading, random classroom events and detention do not progress. Participation settings control grades and willpower; experience and social rewards require manual play. Special morning scenes (a principal summons, grade postings, invitations) still play out normally when you show up in person.'

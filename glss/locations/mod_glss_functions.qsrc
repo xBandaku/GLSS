@@ -113,8 +113,7 @@ if $ARGS[0] = 'day_grades':
 	if glss['grades_day'] = daystart: exit
 	glss['grades_day'] = daystart
 	glss['school_credit_day'] = daystart
-	killvar 'glss_school_gain'
-	killvar 'glss_school_after'
+	killvar 'glss_school_credit'
 	killvar 'glss_school_cost'
 	killvar '$glss_school_subject'
 
@@ -136,8 +135,9 @@ if $ARGS[0] = 'day_grades':
 		glss_will_before = pcs_willpower
 		gs 'grades', 'attend_class', 'school', $glss_subj[glss_i]
 		gs 'mod_glss_functions', 'school_activity', $glss_subj[glss_i]
-		glss_school_after[$glss_subj[glss_i]] = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain']
-		glss_school_gain[$glss_subj[glss_i]] = glss_school_after[$glss_subj[glss_i]] - glss_grade_before
+		glss_school_credit[$glss_subj[glss_i]] = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain'] - glss_grade_before
+		!! attend_class set this flag to 1. Only a real lesson sets it back to 1; the game itself never reads it.
+		class['school_<<$glss_subj[glss_i]>>_class_day_<<week>>'] = 2
 		glss_school_cost[$glss_subj[glss_i]] = glss_will_before - pcs_willpower
 	end
 	glss_i += 1
@@ -198,12 +198,13 @@ if $ARGS[0] = 'reconcile_grades':
 	:glss_credit_loop
 	if glss_check_i < arrsize('$glss_school_subject'):
 		$glss_check_subject = $glss_school_subject[glss_check_i]
-		!! Only classroom code adds to this counter during a day. Homework
-		!! uses optional_weekly_grade_gain, so it does not replace attendance.
-		if glss_school_gain[$glss_check_subject] > 0 and class['school_<<$glss_check_subject>>_weekly_grade_gain'] > glss_school_after[$glss_check_subject]:
-			class['school_<<$glss_check_subject>>_weekly_grade_gain'] -= glss_school_gain[$glss_check_subject]
+		!! Homework raises the same weekly counter as lessons, so a higher
+		!! counter alone does not mean that she attended. Every real lesson
+		!! starts with attend_class, which sets the day flag back to 1.
+		if glss_school_credit[$glss_check_subject] > 0 and class['school_<<$glss_check_subject>>_class_day_<<week>>'] = 1:
+			class['school_<<$glss_check_subject>>_weekly_grade_gain'] -= glss_school_credit[$glss_check_subject]
 			pcs_willpower = min(pcs_willpower_max, pcs_willpower + glss_school_cost[$glss_check_subject])
-			glss_school_gain[$glss_check_subject] = 0
+			glss_school_credit[$glss_check_subject] = 0
 			glss_school_cost[$glss_check_subject] = 0
 		end
 		glss_check_i += 1

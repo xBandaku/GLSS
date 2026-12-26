@@ -23,7 +23,7 @@ glss/
   locations/                    mod source (the only game code that is ours)
     mod_glss.qsrc               dispatcher: runs on every location change; gates and injects actions
     mod_glss_sleep.qsrc         runs the dispatcher from the game's sleep hooks
-    mod_glss_setup.qsrc         $mod_info (name, version '00400' = "0.4"); must stay first in glss.qproj
+    mod_glss_setup.qsrc         $mod_info (name, version '00401' = "0.4 fix 1"); must stay first in glss.qproj
     mod_glss_functions.qsrc     school: ghost_credit, auto_lunch, auto_day, day_grades, pay_attention, reconcile_grades
     mod_glss_uni_functions.qsrc university: credit_period/credit_exam, timetable rows ('row'/'field'), auto_uni_day
     mod_glss_uni_electives_functions.qsrc  electives (skill points only, no grades)
@@ -45,7 +45,7 @@ git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-
 git -C reference/nightly checkout --detach FETCH_HEAD
 npm ci --prefix glss/tests --ignore-scripts          # once
 cd glss && Make_mod.bat                               # or: bash Make_mod.sh
-npm test --prefix glss/tests -- reference/nightly     # 60 cases as of v0.4
+npm test --prefix glss/tests -- reference/nightly     # 64 cases as of v0.4.1
 ```
 
 On Windows PowerShell use `npm.cmd` (REQUIREMENTS.md). Direct build: `qsp-cli --compile locations glss.qsp glss.qproj
@@ -91,8 +91,10 @@ The game alone has about 90 missing-location errors; compare against that baseli
 
 ## Current state (2026-12-26)
 
-- v0.4 (not released yet) supports Girl Life 0.9.9.6 only. The game renamed the school and university locations and many
+- v0.4.1 (not released yet) supports Girl Life 0.9.9.6 only. The game renamed the school and university locations and many
   variables; v0.3.1 is the last version for 0.9.9.2.
+- `reconcile_grades` recognises a real lesson by `class['school_<subject>_class_day_<week>'] = 1`, which only
+  `attend_class` sets (the mod marks its own credit with 2). Homework raises the same weekly counter as lessons.
 - Latest release: v0.3.1 (PR #5, squash-merged as 2b19655). It added:
   - test path fix, suspension gate, one-click at morning/lunch breaks, macOS build script, Node version
   - restored the 8:00-8:59 "Rush to class" on the school grounds when ghost attendance already ran

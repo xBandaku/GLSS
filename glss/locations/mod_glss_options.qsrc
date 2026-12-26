@@ -26,7 +26,7 @@ else
 end
 'On automated school days (one-click or ghost), Sveta eats lunch on her own: a bagged lunch from home if she has access to her parents'' home, otherwise cafeteria food for 50 RUB if she can afford it, otherwise she goes without. At most one automated meal is provided per day. Ghost lunch runs at the first location or sleep hook between 12:00 and 14:00. This guard does not track meals you choose manually. Leave this off if you are managing her diet or money closely.'
 *nl
-'<i>Automated attendance skips friendships, gossip, cheerleading and classroom events. If you later earn manual lesson credit for a subject, GLSS removes its automated grade credit for that subject and refunds its participation cost at the next location or sleep hook. This applies to credit recorded by this version, starting with the next automated day.</i>'
+'<i>Automated attendance skips friendships, gossip, cheerleading and classroom events. If you later earn manual lesson credit for a subject, GLSS removes its automated grade credit for that subject and refunds its participation cost at the next location or sleep hook. Homework keeps the automated credit. This applies to credit recorded by this version, starting with the next automated day.</i>'
 *nl
 *nl
 if glss['school_participation'] = 0:
