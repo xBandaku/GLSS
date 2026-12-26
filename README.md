@@ -22,7 +22,7 @@ Vanilla Girl Life expects Sveta at school every weekday from 8:00 to 14:00, one 
 
 #### One-click school day
 
-A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole/rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Attendance, homework, and grade gains are credited through the game's own grades system.
+A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole/rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Attendance, homework, and grade gains are credited through the game's own grades system.
 
 #### Ghost attendance
 
