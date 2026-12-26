@@ -4,6 +4,7 @@
 		<Folder name="system">
 			<Location name="mod_glss_setup"/>
 			<Location name="mod_glss"/>
+			<Location name="mod_glss_sleep"/>
 			<Location name="mod_glss_options"/>
 			<Location name="mod_glss_readme"/>
 		</Folder>

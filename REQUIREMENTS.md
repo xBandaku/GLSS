@@ -69,7 +69,7 @@ These commands fetch the exact revision used by this project's CI:
 
 ```powershell
 git init reference/nightly
-git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git 83b164f64224f1ba88fd409469c1a9379ad34f86
+git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git e979c25c5568b55879b3cbfe74bc769c913c9605
 git -C reference/nightly checkout --detach FETCH_HEAD
 npm.cmd ci --prefix glss/tests --ignore-scripts
 ```
@@ -88,8 +88,8 @@ Set-Location ..
 npm.cmd test --prefix glss/tests -- reference/nightly
 ```
 
-The build should report seven compiled locations, and the test suite should
-report `44 regression cases passed`. The output is `glss/glss.qsp`; building
+The build should report eight compiled locations, and the test suite should
+report `60 regression cases passed`. The output is `glss/glss.qsp`; building
 overwrites that tracked file. Tests exercise source and compiled code, but do
 not replace manual full-game testing.
 
@@ -109,7 +109,7 @@ lockfile changes or you need to reinstall packages.
 | --- | --- | --- |
 | Git | Git for Windows, available on PATH | Download GLSS and the game reference |
 | Node.js with npm | Verified: Node 24.22.1, npm 11.19.1; CI uses Node 24 | Run the regression suite |
-| Girl Life reference | Commit `83b164f64224f1ba88fd409469c1a9379ad34f86` | Compiler and real game code |
+| Girl Life reference | Commit `e979c25c5568b55879b3cbfe74bc769c913c9605` | Compiler and real game code (Girl Life 0.9.9.6) |
 | `@qsp/converters` | `1.0.1` | Convert QSP sources in tests |
 | `@qsp/wasm-engine` | `1.6.1` | Execute QSP regression cases |
 

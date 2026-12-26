@@ -7,13 +7,13 @@ GLSS is a QSP mod for Girl Life: English Community Version, not a standalone app
 ## Setup
 
 - The pinned upstream checkout is required at `reference/nightly` (commit
-  `83b164f64224f1ba88fd409469c1a9379ad34f86`). It is git-ignored and read-only: don't edit it or review it as project
+  `e979c25c5568b55879b3cbfe74bc769c913c9605`, Girl Life 0.9.9.6). It is git-ignored and read-only: don't edit it or review it as project
   code. The pin lives in `.github/workflows/ci.yml` and `REQUIREMENTS.md`; bump both together.
 - Fresh setup:
 
   ```powershell
   git init reference/nightly
-  git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git 83b164f64224f1ba88fd409469c1a9379ad34f86
+  git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git e979c25c5568b55879b3cbfe74bc769c913c9605
   git -C reference/nightly checkout --detach FETCH_HEAD
   npm.cmd ci --prefix glss/tests --ignore-scripts
   ```
@@ -38,21 +38,21 @@ GLSS is a QSP mod for Girl Life: English Community Version, not a standalone app
 - From the repo root: `npm test --prefix glss/tests -- reference/nightly`.
 - `glss/tests/automation.mjs` takes `<game checkout> [node_modules]`; relative paths resolve from `INIT_CWD`, so run
   the command from the repo root.
-- One script, no per-test filter: 28 tests run against both source and compiled qsp (56 cases). `REQUIREMENTS.md`
-  still says 44; trust the script. Ask before running the suite.
+- One script, no per-test filter: 30 tests run against both source and compiled qsp (60 cases). Before them it
+  checks that every location, variable and array key the mod uses exists in the game source. Ask before running the suite.
 - Tests drive handlers directly with `gs`/`gt` and set `$onnewloc = 'mod_glss'` to simulate the dispatcher.
-- Fixtures stub `time`, `stat`, `money`, `food`, `uni_grounds`, `gschool_lessons`, and `gschool_grounds`; tests cannot
+- Fixtures stub `time`, `stat`, `money`, `food`, `uni_grounds`, `school_day`, and `school_grounds`; tests cannot
   catch upstream changes to those screens. A manual in-game playtest is still required.
 - Don't bump `@qsp/converters` casually: `automation.mjs` imports `dist/index.modern.js` by path, which 2.x's
   exports-only layout breaks.
 
 ## Wiring
 
-- `mod_glss.qsrc` is the dispatcher for every location change and sleep hook. It runs after the destination screen
+- `mod_glss.qsrc` is the dispatcher for every location change; `mod_glss_sleep.qsrc` runs it from the sleep hooks. It runs after the destination screen
   exists, so it can inspect `$curacts` and append actions, but it must stay silent (no text/screen change) and restore
   `will_cost`.
-- Only LOCA and sleep hooks fire: upstream `stat`, `stat_display`, `func`, `arousal`, and `outfit` hook handlers
-  `exit` immediately.
+- The game calls `mod_glss_<hook>` for the `sleep`, `stat`, `stat_display`, `func`, `arousal`, and `outfit` hooks and
+  skips it silently when the location is missing. The mod only has `mod_glss_sleep`.
 - `mod_glss_functions` = school; `mod_glss_uni_functions` = university; `mod_glss_uni_electives_functions` =
   electives.
 - All mod variables are `glss`-prefixed; settings and records live in `glss[...]`. `killvar` temporaries at the end of
@@ -69,7 +69,7 @@ GLSS is a QSP mod for Girl Life: English Community Version, not a standalone app
 - Comments are `!!`; an unpaired apostrophe inside one opens a string and swallows the following lines.
 - `$curacts` action code is case-preserved in 5.7 and uppercase in newer players. Normalize with `$ucase` when
   matching destinations; labels are compared as written.
-- `gschool_lessons 'short_break'` never sets `$menu_arg`, so it stays `'morning'`.
+- `school_day 'short_break'` never sets `$menu_arg`, so it stays `'morning'`.
 - Use tabs; `.qsrc`/`.sh`/`.qproj` are LF, `.bat` is CRLF, `.qsp` is binary (`.gitattributes`).
 - Upstream bugs are replicated on purpose (teaching-studies "ask a question" subject/stat, Asian/African Studies 102
   rewards). Don't "fix" them.

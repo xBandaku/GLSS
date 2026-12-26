@@ -4,9 +4,9 @@
 !! ---------------------------------------------------------------------
 !! ghost_credit
 !! Background credit for a full school day. Mirrors the attendance
-!! bookkeeping at the top of gschool_lessons 'morning'. Runs silently
+!! bookkeeping at the top of school_day 'morning'. Runs silently
 !! from the dispatcher, so it must not print or change the screen.
-!! Deliberately skipped: gschool_socialchg (interactive school social
+!! Deliberately skipped: school_social_standing_1 (interactive school social
 !! life) and the uniform check - Sveta was never really there.
 !! ---------------------------------------------------------------------
 if $ARGS[0] = 'ghost_credit':
@@ -28,7 +28,7 @@ end
 !! ---------------------------------------------------------------------
 !! auto_lunch
 !! Smart lunch policy for automated school days, mirroring the choices
-!! in gschool_lunch 'cafeteria': bagged lunch from home when living at
+!! in school_lunch 'cafeteria': bagged lunch from home when living at
 !! the parents home, otherwise buy cafeteria food (50 RUB) when she
 !! can afford it, otherwise go hungry. Uses the silent _stats food
 !! handlers so it is safe to run from the dispatcher. Reports what
@@ -66,9 +66,9 @@ end
 !! ---------------------------------------------------------------------
 if $ARGS[0] = 'auto_day':
 	*clr & cla
-	$menu_loc = 'gschool_lessons'
+	$menu_loc = 'school_day'
 	$menu_arg = 'short_break'
-	$location_type = 'public_indoors'
+	gs 'core_library', 'setloctype', 'public', 'indoors'
 	menu_off = 0
 	killvar 'breaktype'
 
@@ -82,7 +82,7 @@ if $ARGS[0] = 'auto_day':
 	school_period = 0
 	gs 'stat'
 
-	$func('wrap', 'header center b', 'School')
+	$func('wrap', 'header center h3', 'School')
 	'<center><img <<$set_imgh>> src="images/locations/pavlovsk/school/building/gschool_hall0<<rand(0,2)>>.jpg"></center>'
 	'You put your head down and let the school day carry you along: lessons, breaks and hallway chatter blur together until the final bell rings.'
 	if glss_temp_lunch = 1:
@@ -96,7 +96,7 @@ if $ARGS[0] = 'auto_day':
 	end
 	killvar 'glss_temp_lunch'
 
-	act 'Head out to the school grounds': gt 'gschool_grounds', 'main'
+	act 'Head out to the school grounds': gt 'school_grounds', 'main'
 	exit
 end
 
@@ -105,7 +105,7 @@ end
 !! day_grades
 !! Grade credit for the current day of lessons from period ARGS[1] onwards.
 !! The subject table matches the real lesson dispatcher in
-!! gschool_lessons 'schedule' (periods 2 and 5 are breaks). Each class
+!! school_day 'schedule' (periods 2 and 5 are breaks). Each class
 !! gets attendance and the selected participation bonuses.
 !! Runs at most once per game day.
 !! ---------------------------------------------------------------------
@@ -133,12 +133,12 @@ if $ARGS[0] = 'day_grades':
 	if $glss_subj[glss_i] ! '':
 		$glss_school_subject[] = $glss_subj[glss_i]
 		glss_grade_before = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain']
-		glss_will_before = pcs_willpwr
+		glss_will_before = pcs_willpower
 		gs 'grades', 'attend_class', 'school', $glss_subj[glss_i]
 		gs 'mod_glss_functions', 'school_activity', $glss_subj[glss_i]
 		glss_school_after[$glss_subj[glss_i]] = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain']
 		glss_school_gain[$glss_subj[glss_i]] = glss_school_after[$glss_subj[glss_i]] - glss_grade_before
-		glss_school_cost[$glss_subj[glss_i]] = glss_will_before - pcs_willpwr
+		glss_school_cost[$glss_subj[glss_i]] = glss_will_before - pcs_willpower
 	end
 	glss_i += 1
 	if glss_i < 8: jump 'glss_subj_loop'
@@ -159,7 +159,7 @@ if $ARGS[0] = 'pay_attention':
 	elseif trait_vars['academic'] >= 3:
 		will_cost = 0
 	end
-	if pcs_willpwr >= will_cost:
+	if pcs_willpower >= will_cost:
 		if will_cost > 0: gs 'willpower', 'pay', 'self', 'chore'
 		result = 1
 	end
@@ -172,22 +172,22 @@ if $ARGS[0] = 'school_activity':
 	!! PE has no listening branch; exercise and its rewards remain manual.
 	if glss['school_participation'] = 2 or $ARGS[1] = 'pe': exit
 	if func('mod_glss_functions', 'pay_attention') = 0: exit
-	gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_intel
+	gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['intelligence']
 	if glss['school_participation'] ! 1: exit
 	if $ARGS[1] = 'comp':
-		gs 'grades', 'class_activity_skill', 'school', 'comp', pcs_compskl
+		gs 'grades', 'class_activity_skill', 'school', 'comp', skill['computer_skill']
 	elseif $ARGS[1] = 'mus':
-		gs 'grades', 'class_activity_skill', 'school', 'mus', max(pcs_vokal, pcs_instrmusic)
+		gs 'grades', 'class_activity_skill', 'school', 'mus', max(skill['singing'], skill['instrumental_music'])
 	elseif $ARGS[1] = 'art':
-		gs 'grades', 'class_activity_skill', 'school', 'art', pcs_artskls
+		gs 'grades', 'class_activity_skill', 'school', 'art', skill['art']
 	elseif $ARGS[1] = 'shop':
-		gs 'grades', 'class_activity_skill', 'school', 'shop', pcs_hndiwrk
+		gs 'grades', 'class_activity_skill', 'school', 'shop', skill['handiwork']
 	elseif $ARGS[1] = 'lit':
-		gs 'grades', 'class_activity_attributes', 'school', 'lit', pcs_prcptn
+		gs 'grades', 'class_activity_attributes', 'school', 'lit', skill['perception']
 	elseif $ARGS[1] = 'rus' or $ARGS[1] = 'eng':
-		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_chrsm
+		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['charisma']
 	else
-		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_intel
+		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['intelligence']
 	end
 	exit
 end
@@ -202,7 +202,7 @@ if $ARGS[0] = 'reconcile_grades':
 		!! uses optional_weekly_grade_gain, so it does not replace attendance.
 		if glss_school_gain[$glss_check_subject] > 0 and class['school_<<$glss_check_subject>>_weekly_grade_gain'] > glss_school_after[$glss_check_subject]:
 			class['school_<<$glss_check_subject>>_weekly_grade_gain'] -= glss_school_gain[$glss_check_subject]
-			pcs_willpwr = min(willpowermax, pcs_willpwr + glss_school_cost[$glss_check_subject])
+			pcs_willpower = min(pcs_willpower_max, pcs_willpower + glss_school_cost[$glss_check_subject])
 			glss_school_gain[$glss_check_subject] = 0
 			glss_school_cost[$glss_check_subject] = 0
 		end

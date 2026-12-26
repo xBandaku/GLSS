@@ -12,6 +12,8 @@ A mod for **[Girl Life: English Community Version](https://gitlab.com/kevinsmart
 
 **Download:** grab `glss.qsp` from the [latest release](https://github.com/xBandaku/GLSS/releases/latest): every version is published on the [Releases page](https://github.com/xBandaku/GLSS/releases).
 
+**Game version:** GLSS 0.4 and later need Girl Life 0.9.9.6. For Girl Life 0.9.9.2, use [GLSS 0.3.1](https://github.com/xBandaku/GLSS/releases/tag/v0.3.1).
+
 Vanilla Girl Life expects Sveta at school every weekday from 8:00 to 14:00, one clicked-through lesson at a time: and skipping it means climbing an absence ladder of angry mother confrontations that ends in expulsion. Later, university adds its own repetitive lecture grind across two degree programs. GLSS gives you a way out of both, all toggleable in-game and **off by default**:
 
 ## Features
