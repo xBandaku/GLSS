@@ -89,7 +89,7 @@ npm.cmd test --prefix glss/tests -- reference/nightly
 ```
 
 The build should report eight compiled locations, and the test suite should
-report `60 regression cases passed`. The output is `glss/glss.qsp`; building
+report `64 regression cases passed`. The output is `glss/glss.qsp`; building
 overwrites that tracked file. Tests exercise source and compiled code, but do
 not replace manual full-game testing.
 

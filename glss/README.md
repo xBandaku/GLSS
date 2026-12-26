@@ -18,7 +18,7 @@ A mod for Girl Life (English Community Version) that makes the Pavlovsk school r
 
 - School and university have separate participation settings: listening (default), active participation, and attendance only. Listening and active participation pay the normal listening willpower cost once per lesson. If unaffordable, only attendance is credited. Active school bonuses use the real subject attributes or skills; PE receives attendance only. Experience, academic-trait progress and social rewards remain part of manual lessons. Electives retain their separate rewards and costs.
 - School absence credit mirrors ordinary attendance. University automation marks due exams completed, but every subject still needs a grade above 40 to pass.
-- If manual school work adds classroom credit later that day, GLSS removes its own recorded grade contribution for that subject and refunds its participation cost at the next location or sleep hook. Manual classroom scenes remain available. This cannot correct credit awarded by older versions before the tracking data existed.
+- If a school lesson attended in person adds credit later that day, GLSS removes its own recorded grade contribution for that subject and refunds its participation cost at the next location or sleep hook. Homework raises the same weekly counter but keeps the automated credit; a real lesson is recognised by the day flag that the game's `attend_class` sets. Manual classroom scenes remain available. This cannot correct credit awarded by older versions before the tracking data existed.
 - Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00. Manual meals are not tracked by this guard.
 - One-click actions are only injected when the regular class/exam actions are on screen (checked via `$curacts`), so special morning scenes, campus random events, and interactive NPC hooks are never bypassed.
 - Automated days deliberately skip the social layer of each life stage (`school_social_standing_1`, gossip, classroom events for school; campus events and elective NPC content for university): friendships and story arcs only progress when you attend in person.
@@ -32,6 +32,10 @@ Requires the reference Girl Life checkout at `../reference/nightly` (for `tools/
 - Linux/macOS: run `bash Make_mod.sh` (macOS is untested)
 
 Either produces `glss.qsp`.
+
+## 0.4.1 changes
+
+Homework done on the same day no longer removes the automated lesson credit of the subjects that have homework.
 
 ## 0.4 changes
 
@@ -54,7 +58,7 @@ npm ci --prefix glss/tests --ignore-scripts
 node glss/tests/automation.mjs reference/nightly
 ```
 
-The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It also checks that every location, variable and array key the mod uses exists in the game. It does not replace a full-game test.
+The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, homework, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It also checks that every location, variable and array key the mod uses exists in the game. It does not replace a full-game test.
 
 ## Installing
 

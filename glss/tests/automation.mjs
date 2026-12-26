@@ -182,9 +182,37 @@ test('manual lesson keeps its scenes and replaces automated credit once', () => 
   exec("gs 'mod_glss'");
   assert.equal(gain('rus'), 33);
 });
-test('homework and unrelated subjects do not cancel automated credit', () => {
+// The game's own class list, so the homework code runs on the real subjects.
+const classes = fs.readFileSync(gameFiles.get('intro_functions'), 'utf8').match(/gs 'grades', 'createclass', 'school', .*/g).join(' & ');
+test('same-day homework keeps the automated credit of every subject', () => {
+  const subjects = ['math', 'rus', 'lit', 'art', 'bio', 'eng', 'geo', 'sci', 'his', 'shop', 'comp', 'mus', 'pe'];
+  const gains = () => subjects.map(gain);
+  for (let week = 1; week <= 5; week++) {
+    for (const homework of ["'yes', 1", "'no', 2"]) {
+      setup(`week = ${week}`);
+      exec(`${classes} & gs 'grades', 'homework', 'school', ${homework}`);
+      const fromHomework = gains();
+      assert.equal(fromHomework.filter(points => points > 0).length, 9);
+      setup(`week = ${week}`);
+      exec(`${classes} & gs 'mod_glss_functions', 'day_grades', 0`);
+      const credited = gains();
+      const willpower = value('pcs_willpower');
+      exec(`gs 'grades', 'homework', 'school', ${homework} & gs 'mod_glss'`);
+      assert.deepEqual(gains(), credited.map((points, i) => points + fromHomework[i]), `week day ${week}, ${homework}`);
+      assert.equal(value('pcs_willpower'), willpower);
+    }
+  }
+});
+test('a real lesson after homework still replaces only the automated credit', () => {
   setup();
-  exec("gs 'mod_glss_functions', 'day_grades', 0 & class['school_math_optional_weekly_grade_gain'] += 9 & gs 'grades', 'attend_class', 'school', 'comp' & gs 'mod_glss_functions', 'reconcile_grades'");
+  exec(`${classes} & gs 'mod_glss_functions', 'day_grades', 0 & gs 'grades', 'homework', 'school', 'yes', 1 & gs 'mod_glss'`);
+  const before = gain('math');
+  exec("gs 'grades', 'attend_class', 'school', 'math' & gs 'mod_glss' & gs 'mod_glss'");
+  assert.equal(gain('math'), before - 20 + 10);
+});
+test('a lesson in another subject does not cancel automated credit', () => {
+  setup();
+  exec("gs 'mod_glss_functions', 'day_grades', 0 & gs 'grades', 'attend_class', 'school', 'comp' & gs 'mod_glss_functions', 'reconcile_grades'");
   assert.equal(gain('math'), 20);
   assert.equal(gain('comp'), 10);
 });

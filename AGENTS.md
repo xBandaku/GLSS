@@ -31,14 +31,14 @@ GLSS is a QSP mod for Girl Life: English Community Version, not a standalone app
   runs both source and compiled mod, so a stale qsp fails.
 - A `.qsrc` missing from `glss/glss.qproj` is silently left out of the build. Keep `mod_glss_setup` first: it defines
   `$mod_info`, which the game reads for mod metadata.
-- `$mod_info[1]` is a zero-padded version: `00301` = "0.3 fix 1". Bump it for behavior changes.
+- `$mod_info[1]` is a zero-padded version: `00401` = "0.4 fix 1". Bump it for behavior changes.
 
 ## Tests
 
 - From the repo root: `npm test --prefix glss/tests -- reference/nightly`.
 - `glss/tests/automation.mjs` takes `<game checkout> [node_modules]`; relative paths resolve from `INIT_CWD`, so run
   the command from the repo root.
-- One script, no per-test filter: 30 tests run against both source and compiled qsp (60 cases). Before them it
+- One script, no per-test filter: 32 tests run against both source and compiled qsp (64 cases). Before them it
   checks that every location, variable and array key the mod uses exists in the game source. Ask before running the suite.
 - Tests drive handlers directly with `gs`/`gt` and set `$onnewloc = 'mod_glss'` to simulate the dispatcher.
 - Fixtures stub `time`, `stat`, `money`, `food`, `uni_grounds`, `school_day`, and `school_grounds`; tests cannot
