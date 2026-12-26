@@ -298,6 +298,18 @@ test('one-click morning credits the whole day and ends at 14:00', () => {
   assert.equal(value('test_meals'), 0);
   assert.ok(actions.some(a => a.name === 'Head out to the school grounds'));
 });
+test('closing a menu after the one-click day shows the same end-of-day screen', () => {
+  setup("hour = 7 & minut = 30 & glss['auto_school'] = 1 & glss['auto_lunch'] = 1 & $onnewloc = 'mod_glss'");
+  exec("gt 'school_day', 'morning'");
+  click('GLSS: Attend the whole');
+  const state = () => [value('hour'), value('minut'), value('school_period'), gain('math'), value('pcs_willpower'), value('test_cash'), value('test_meals'), actions.map(a => a.name)];
+  const before = state();
+  assert.deepEqual(before.at(-1), ['Head out to the school grounds']);
+  exec('gt $menu_loc, $menu_arg');
+  assert.deepEqual(state(), before);
+  exec("gs 'mod_glss_onremove'");
+  assert.equal(value('$menu_loc'), 'school_grounds', 'removing the mod leaves no return into it');
+});
 test('one-click from the lunch break skips finished periods and eats once', () => {
   setup("hour = 12 & school_period = 5 & glss['auto_school'] = 1 & glss['auto_lunch'] = 1 & test_cash = 100 & $onnewloc = 'mod_glss'");
   exec("gt 'school_day', 'short_break'");

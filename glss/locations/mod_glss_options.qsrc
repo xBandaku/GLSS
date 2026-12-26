@@ -10,7 +10,7 @@ if glss['auto_school'] = 1:
 else
 	'<b>One-click school day:</b> <a href="exec: glss[''auto_school''] = 1 & gs ''mod_glss_options''">Disabled</a> (click to enable)'
 end
-'Adds a "GLSS: Attend the rest of the school day automatically" action to the school hallway in the morning and between classes. Sveta sits through every remaining lesson using the participation setting below and the clock jumps to the end of the school day (14:00). Lunch follows the auto-lunch setting below.'
+'Adds a "GLSS: Attend the rest of the school day automatically" action to the school hallway in the morning and between classes. Sveta sits through every remaining lesson using the participation setting below and the clock jumps to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Lunch follows the auto-lunch setting below.'
 *nl
 if glss['ghost_school'] = 1:
 	'<b>Ghost attendance:</b> <a href="exec: glss[''ghost_school''] = 0 & gs ''mod_glss_options''">Enabled</a> (click to disable)'
