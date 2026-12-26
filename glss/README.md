@@ -35,7 +35,7 @@ Either produces `glss.qsp`.
 
 ## 0.4 changes
 
-GLSS now supports Girl Life 0.9.9.6, and no longer 0.9.9.2. The game renamed its school and university locations, skills, willpower, and school break variables, so on 0.9.9.6 the older mod never offered the one-click school day, credited attendance only, and ran on school holidays. Learning Theories 202 now credits its question bonus to its own subject, as the game does.
+GLSS now supports Girl Life 0.9.9.6, and no longer 0.9.9.2. The game renamed its school and university locations, skills, willpower, and school break variables, so on 0.9.9.6 the older mod never offered the one-click school day, usually credited attendance only, and ran on school holidays. Learning Theories 202 now credits its question bonus to its own subject, as the game does.
 
 ## 0.3.1 changes
 
