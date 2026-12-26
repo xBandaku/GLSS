@@ -26,6 +26,56 @@ end
 
 
 !! ---------------------------------------------------------------------
+!! skipped_absences
+!! A time jump over several days adds one absence for each school day in
+!! it, and the dispatcher only sees the day she lands on. While ghost
+!! attendance is on, take back the absences of the days in between.
+!! Runs after every stat and at the end of the dispatcher, so the values
+!! from the last call are the state just before the jump. Days during a
+!! suspension stay absences. Never credits a lesson.
+!! ---------------------------------------------------------------------
+if $ARGS[0] = 'skipped_absences':
+	!! Leave out the absence of today: ghost_credit or the real attendance takes it back,
+	!! before or after the game counts it.
+	glss_temp_absences = gschoolVars['absence_count']
+	if gschoolVars['last_attendance'] = daystart and gschoolVars['last_absence'] ! daystart and hour < 13:
+		glss_temp_absences += 1
+	elseif gschoolVars['last_absence'] = daystart and gschoolVars['last_attendance'] ! daystart and suspended['on'] ! 1:
+		glss_temp_absences -= 1
+	end
+
+	if glss['ghost_school'] = 1 and glss['absence_day'] > 0 and daystart > glss['absence_day'] and gschoolVars['block'] = 0 and suspended['on'] ! 1:
+		glss_temp_forgive = glss_temp_absences - glss['absence_known']
+		if glss['absence_suspended'] = 1:
+			!! The suspension ended during the jump: only weekdays after it can be forgiven.
+			glss_temp_free = 0
+			glss_temp_i = 1
+			:glss_free_days_loop
+			if glss_temp_i <= daystart - suspended['day']:
+				if (week + 6 - (glss_temp_i mod 7)) mod 7 < 5: glss_temp_free += 1
+				glss_temp_i += 1
+				jump 'glss_free_days_loop'
+			end
+			if glss_temp_forgive > glss_temp_free: glss_temp_forgive = glss_temp_free
+			killvar 'glss_temp_free'
+			killvar 'glss_temp_i'
+		end
+		if glss_temp_forgive > 0:
+			gschoolVars['absence_count'] -= glss_temp_forgive
+			glss_temp_absences -= glss_temp_forgive
+		end
+		killvar 'glss_temp_forgive'
+	end
+
+	glss['absence_known'] = glss_temp_absences
+	glss['absence_day'] = daystart
+	glss['absence_suspended'] = suspended['on']
+	killvar 'glss_temp_absences'
+	exit
+end
+
+
+!! ---------------------------------------------------------------------
 !! auto_lunch
 !! Smart lunch policy for automated school days, mirroring the choices
 !! in school_lunch 'cafeteria': bagged lunch from home when living at

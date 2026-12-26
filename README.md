@@ -26,7 +26,7 @@ A new action in the school hallway, in the morning and between classes (includin
 
 #### Ghost attendance
 
-School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days she is suspended), her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
+School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days she is suspended), also not for school days skipped in one time jump, which earn no lesson credit. Her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
 
 #### Auto-lunch (optional)
 
@@ -75,7 +75,7 @@ Then, from the `glss` folder, run `Make_mod.bat` (Windows) or `bash Make_mod.sh`
 
 Regression tests run from the repository root with `npm test --prefix glss/tests -- reference/nightly` after a one-time `npm ci --prefix glss/tests --ignore-scripts`.
 
-See [`glss/README.md`](glss/README.md) for design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, once-per-day grade crediting).
+See [`glss/README.md`](glss/README.md) for design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, time jumps, once-per-day grade crediting).
 
 ## Credits
 

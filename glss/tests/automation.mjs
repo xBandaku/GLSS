@@ -76,7 +76,28 @@ if $ARGS[0] = 'building': act 'Continue': gt 'test_hallway'
 const gameFiles = new Map(fs.readdirSync(path.join(game, 'locations'), { recursive: true })
   .filter(f => f.endsWith('.qsrc')).map(f => [path.basename(f, '.qsrc'), path.join(game, 'locations', f)]));
 const upstream = ['core_library', 'grades', 'willpower', 'uni_lessons', 'uni_programs', 'school_lessons_2'];
-const parts = [fixtures, ...upstream.map(name => fs.readFileSync(gameFiles.get(name), 'utf8'))];
+// A time jump: the game's real absence rule for every hour and its real end of a suspension for every day.
+const gameCode = (name, pattern) => {
+  const found = fs.readFileSync(gameFiles.get(name), 'utf8').match(pattern);
+  assert.ok(found, `${name} no longer has ${pattern}`);
+  return found[0];
+};
+const absence = gameCode('hourly_events', /^if hour >= 8 and hour < 14 and week < 6 .*\r?\n(?:\t.*\r?\n)+end/m);
+const suspensionEnd = gameCode('cikl', /^if suspended\['day'\] = daystart:.*/m);
+const jump = `# test_jump
+:next_hour
+hour += 1
+${absence}
+if hour >= 24:
+	hour = 0 & daystart += 1 & week = week mod 7 + 1
+	${suspensionEnd}
+end
+ARGS[0] -= 1
+if ARGS[0] > 0: jump 'next_hour'
+gs 'mod_glss_stat'
+if $onnewloc ! '': gs $onnewloc
+--- test_jump ---`;
+const parts = [fixtures, jump, ...upstream.map(name => fs.readFileSync(gameFiles.get(name), 'utf8'))];
 const modDir = path.resolve(here, '../locations');
 const sourceLocations = fs.readdirSync(modDir).filter(f => f.endsWith('.qsrc')).sort()
   .map(f => fs.readFileSync(path.join(modDir, f), 'utf8')).join('\n');
@@ -357,6 +378,34 @@ test('ghost school keeps the late entrance on the school grounds', () => {
     exec(`gt 'school_grounds', '${screen}'`);
     assert.equal(rush(), 0, `${extra} ${screen}`);
   }
+});
+// Day 100 is a Monday. Every case is one jump; the count starts at 5 to show that older absences stay.
+const absences = (extra, hours) => {
+  setup(`gschoolVars['absence_count'] = 5 & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss' & ${extra}`);
+  exec("gt 'test_hallway'");
+  exec(`gs 'test_jump', ${hours}`);
+  return keyed('gschoolVars', 'absence_count');
+};
+test('a time jump over school days adds no absences during ghost attendance', () => {
+  assert.equal(absences('hour = 7', 96), 5, 'Monday 7:00 to Friday 7:00');
+  assert.equal(absences('hour = 7', 98), 5, 'landing after 8:00 credits that day too');
+  assert.equal(absences("hour = 20 & gschoolVars['last_absence'] = 100 & gschoolVars['absence_count'] = 6", 72), 5, 'Monday was counted and credited before the jump');
+  assert.equal(absences('hour = 7', 24 * 14), 5, 'two weeks');
+  assert.equal(gain('math'), 0, 'skipped days earn no lesson credit');
+  assert.equal(absences("hour = 7 & glss['ghost_school'] = 0", 96), 9, 'ghost attendance off');
+});
+test('attendance before 8:00 and absences from before ghost attendance stay correct over a jump', () => {
+  assert.equal(absences("hour = 7 & gschoolVars['last_attendance'] = 100 & gschoolVars['absence_count'] = 4", 96), 5);
+  absences("hour = 7 & glss['ghost_school'] = 0", 48);
+  assert.equal(keyed('gschoolVars', 'absence_count'), 7);
+  exec("glss['ghost_school'] = 1 & gt 'test_hallway' & gs 'test_jump', 48");
+  assert.equal(keyed('gschoolVars', 'absence_count'), 7);
+});
+test('suspended school days stay absences over a jump', () => {
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 107", 96), 9, 'still suspended');
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 102", 96), 7, 'suspended on Monday and Tuesday');
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 107", 24 * 10), 10, 'suspended for a week');
+  assert.equal(absences("hour = 7 & gschoolVars['block'] = 1", 48), 7, 'expelled');
 });
 test('the sleep hook runs the dispatcher', () => {
   setup("glss['ghost_school'] = 1");
