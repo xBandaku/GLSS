@@ -10,7 +10,7 @@
 
 A mod for **[Girl Life: English Community Version](https://gitlab.com/kevinsmartstfg/girl-life)** (an adult 18+ life-sim game for the QSP engine) that makes the Pavlovsk school routine and the university routine optional, so your mornings are yours again.
 
-**Download:** grab `glss.qsp` from the [latest release](https://github.com/xBandaku/GLSS/releases/latest): every version is published on the [Releases page](https://github.com/xBandaku/GLSS/releases).
+**Download:** grab [`glss.qsp`](https://github.com/xBandaku/GLSS/releases/download/v0.4.3/glss.qsp) from [v0.4.3](https://github.com/xBandaku/GLSS/releases/tag/v0.4.3): every version is published on the [Releases page](https://github.com/xBandaku/GLSS/releases).
 
 **Game version:** GLSS 0.4 and later need Girl Life 0.9.9.6. For Girl Life 0.9.9.2, use [GLSS 0.3.1](https://github.com/xBandaku/GLSS/releases/tag/v0.3.1).
 
@@ -22,11 +22,11 @@ Vanilla Girl Life expects Sveta at school every weekday from 8:00 to 14:00, one 
 
 #### One-click school day
 
-A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole/rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Attendance, homework, and grade gains are credited through the game's own grades system.
+A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole school day automatically"* or *"GLSS: Attend the rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Attendance, homework, and grade gains are credited through the game's own grades system.
 
 #### Ghost attendance
 
-School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days she is suspended), also not for school days skipped in one time jump, which earn no lesson credit. Her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
+School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue except on days she is suspended. School days skipped in a time jump also cause no absences, but earn no lesson credit. Her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
 
 #### Auto-lunch (optional)
 
@@ -61,25 +61,34 @@ Automated lunch is limited to one successful meal per day. Ghost lunch waits for
 3. In game: **Settings → Mods → install new mod** → enter `glss`.
 4. Click the mod's **Options** link and enable the features you want.
 
-The school features only apply to the schoolgirl start, during term time, while enrolled and not expelled; the university features only apply while enrolled at the university. Settings and attendance records are stored in the save. It can be enabled or disabled mid-playthrough. Participation now defaults to listening with normal willpower costs, including in existing saves.
+The school features only apply to the schoolgirl start, during term time, while enrolled and not expelled; the university features only apply while enrolled at the university. Settings and attendance records are stored in the save. It can be enabled or disabled mid-playthrough. Participation defaults to listening with normal willpower costs, including in existing saves.
 
 ## Building from source
 
-See [REQUIREMENTS.md](REQUIREMENTS.md) for the complete dependency list, pinned reference checkout, installation commands, and build/test verification.
+See [REQUIREMENTS.md](REQUIREMENTS.md) for dependencies (Node.js 24 or later, Git and Bash) and setup. Building requires the pinned Girl Life 0.9.9.6 checkout at `reference/nightly` (not included in this repo); follow the setup commands there.
 
 The mod source lives in [`glss/locations/`](glss/locations/) (standard Girl Life `.qsrc` mod locations, manifest in `glss/glss.qproj`).
 
-Building requires the pinned upstream game checkout at `reference/nightly` (not included in this repo); follow the setup commands in [REQUIREMENTS.md](REQUIREMENTS.md).
+On Linux, first make the upstream compiler executable with `chmod u+x reference/nightly/tools/qsp-cli`. Then, from the `glss` folder, run `Make_mod.bat` (Windows) or `bash Make_mod.sh` (Linux, and macOS untested). Either compiles the locations with the upstream `qsp-cli` into `glss.qsp`.
 
-Then, from the `glss` folder, run `Make_mod.bat` (Windows) or `bash Make_mod.sh` (Linux, and macOS untested). Either compiles the locations with the upstream `qsp-cli` into `glss.qsp`.
+Regression tests run from the repository root after a one-time dependency install:
 
-Regression tests run from the repository root with `npm test --prefix glss/tests -- reference/nightly` after a one-time `npm ci --prefix glss/tests --ignore-scripts`.
+```sh
+npm ci --prefix glss/tests --ignore-scripts
+npm test --prefix glss/tests -- reference/nightly
+```
 
-See [`glss/README.md`](glss/README.md) for design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, time jumps, once-per-day grade crediting).
+The tests run against both the source and the compiled `glss/glss.qsp`.
+
+See [`glss/README.md`](glss/README.md) for the changelog and design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, time jumps, once-per-day grade crediting).
 
 ## Credits
 
 - [Girl Life: English Community Version](https://gitlab.com/kevinsmartstfg/girl-life) and its contributors: the base game, its mod framework, and all tooling used to build this mod.
+
+## License
+
+GLSS is licensed under the [MIT License](LICENSE).
 
 ## Note
 
