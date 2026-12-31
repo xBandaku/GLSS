@@ -12,7 +12,7 @@ participation settings, all off by default and toggled on the mod's Options page
   `mod/` folder (Settings → Mods → install `glss`).
 - Compiler: `qsp-cli` from the upstream game checkout in `reference/nightly/tools/` (`.exe` on Windows, `qsp-cli` on Linux,
   `qsp-cli-mac` on macOS).
-- Tests: Node 24 (`engines: >=24`) with `@qsp/wasm-engine` 1.6.1 and `@qsp/converters` 1.0.1, pinned exactly.
+- Tests: Node 24 (`engines: >=24`) with `@qsp/wasm-engine` 3.0.0 and `@qsp/converters` 2.0.0, pinned exactly.
 - Upstream game pinned at commit `e979c25c5568b55879b3cbfe74bc769c913c9605` (Girl Life 0.9.9.6; in `ci.yml` and
   `REQUIREMENTS.md`).
 
@@ -106,8 +106,9 @@ The game alone has about 90 missing-location errors; compare against that baseli
 - Not done: an in-game playtest of v0.3.1 (late "Rush to class" at 8:xx; 11:00 lecture still offered at 10:00 with
   ghost university on).
 - PR #5's merged description still has attribution lines. Auto mode blocked removing them; the user will edit it.
-- Planned: `@qsp/converters` 2.0.0 upgrade as its own PR. Dependabot PRs #3 and #4 were closed. #4 failed CI; inferred
-  cause: 2.0.0 publishes only ESM/CJS builds via `exports`, while `automation.mjs` imports `dist/index.modern.js` by path.
+- Dependabot PR #6 upgrades `@qsp/converters` to 2.0.0 and `@qsp/wasm-engine` to 3.0.0. Tests resolve those packages
+  through `exports`, await engine calls, read numbers with a `#` prefix, and call `openGame(data)` without the old
+  `isNewGame` flag.
 - Decided: ghost credit keeps the game treating Sveta as at school for archetype points (`archetypes.qsrc:491`).
 
 ## Git and PRs

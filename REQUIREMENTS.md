@@ -110,8 +110,8 @@ lockfile changes or you need to reinstall packages.
 | Git | Git for Windows, available on PATH | Download GLSS and the game reference |
 | Node.js with npm | Verified: Node 24.22.1, npm 11.19.1; CI uses Node 24 | Run the regression suite |
 | Girl Life reference | Commit `e979c25c5568b55879b3cbfe74bc769c913c9605` | Compiler and real game code (Girl Life 0.9.9.6) |
-| `@qsp/converters` | `1.0.1` | Convert QSP sources in tests |
-| `@qsp/wasm-engine` | `1.6.1` | Execute QSP regression cases |
+| `@qsp/converters` | `2.0.0` | Convert QSP sources in tests |
+| `@qsp/wasm-engine` | `3.0.0` | Execute QSP regression cases |
 
 The npm packages are declared in `glss/tests/package.json` and pinned with
 integrity hashes in `glss/tests/package-lock.json`. `npm ci` installs those exact
