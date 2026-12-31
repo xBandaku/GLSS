@@ -12,6 +12,8 @@ A mod for **[Girl Life: English Community Version](https://gitlab.com/kevinsmart
 
 **Download:** grab `glss.qsp` from the [latest release](https://github.com/xBandaku/GLSS/releases/latest): every version is published on the [Releases page](https://github.com/xBandaku/GLSS/releases).
 
+**Game version:** GLSS 0.4 and later need Girl Life 0.9.9.6. For Girl Life 0.9.9.2, use [GLSS 0.3.1](https://github.com/xBandaku/GLSS/releases/tag/v0.3.1).
+
 Vanilla Girl Life expects Sveta at school every weekday from 8:00 to 14:00, one clicked-through lesson at a time: and skipping it means climbing an absence ladder of angry mother confrontations that ends in expulsion. Later, university adds its own repetitive lecture grind across two degree programs. GLSS gives you a way out of both, all toggleable in-game and **off by default**:
 
 ## Features
@@ -20,11 +22,11 @@ Vanilla Girl Life expects Sveta at school every weekday from 8:00 to 14:00, one 
 
 #### One-click school day
 
-A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole/rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Attendance, homework, and grade gains are credited through the game's own grades system.
+A new action in the school hallway, in the morning and between classes (including the morning and lunch breaks): *"GLSS: Attend the whole/rest of the school day automatically"*. Sveta sits through every remaining lesson with the selected participation level and the clock jumps to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Attendance, homework, and grade gains are credited through the game's own grades system.
 
 #### Ghost attendance
 
-School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days she is suspended), her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
+School simply happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days she is suspended), also not for school days skipped in one time jump, which earn no lesson credit. Her mother never confronts her, and truancy can no longer get her expelled. You can still go to school in person, including the late entrance between 8:00 and 8:59.
 
 #### Auto-lunch (optional)
 
@@ -50,7 +52,7 @@ Only takes effect together with one of the two university options above. Electiv
 - The social life of each stage (friendships, gossip, cheerleading, classroom events at school; campus events and elective NPC content at university) only progresses when you attend in person.
 - Special morning scenes (principal summons, grade postings, invitations) still play out normally when you show up: the one-click actions never bypass them.
 
-Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00; manual meals are not tracked. If you later earn manual school lesson credit, GLSS removes its recorded automated contribution for that subject and refunds its participation cost at the next location or sleep hook. Existing credit from older mod versions cannot be corrected retroactively.
+Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00; manual meals are not tracked. If you later earn manual school lesson credit, GLSS removes its recorded automated contribution for that subject and refunds its participation cost at the next location or sleep hook. Homework keeps the automated credit. Existing credit from older mod versions cannot be corrected retroactively.
 
 ## Installing
 
@@ -73,7 +75,7 @@ Then, from the `glss` folder, run `Make_mod.bat` (Windows) or `bash Make_mod.sh`
 
 Regression tests run from the repository root with `npm test --prefix glss/tests -- reference/nightly` after a one-time `npm ci --prefix glss/tests --ignore-scripts`.
 
-See [`glss/README.md`](glss/README.md) for design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, once-per-day grade crediting).
+See [`glss/README.md`](glss/README.md) for design notes on how the mod hooks the game (dispatcher injection via `$curacts`, absence-counter mirroring, time jumps, once-per-day grade crediting).
 
 ## Credits
 

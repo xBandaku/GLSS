@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -28,7 +28,7 @@ jobs:
       - name: Fetch pinned game reference
         run: |
           git init reference/nightly
-          git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git 83b164f64224f1ba88fd409469c1a9379ad34f86
+          git -C reference/nightly fetch --depth 1 https://gitlab.com/kevinsmartstfg/girl-life.git e979c25c5568b55879b3cbfe74bc769c913c9605
           git -C reference/nightly checkout --detach FETCH_HEAD
       - name: Install regression test dependencies
         run: npm ci --prefix glss/tests --ignore-scripts

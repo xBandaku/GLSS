@@ -48,10 +48,10 @@ if $ARGS[0] = 'credit_elective':
 	uni_period['third'] = daystart
 
 	if $glss_elective = 'Art 101' or $glss_elective = 'Art 102':
-		gs 'exp_gain', 'agil', rand(0, 1)
-		gs 'exp_gain', 'artskls', rand(0, 1)
+		gs 'exp_gain', 'agility', rand(0, 1)
+		gs 'exp_gain', 'art', rand(0, 1)
 	else
-		gs 'exp_gain', 'intel', rand(0, 1), 'no_bonus'
+		gs 'exp_gain', 'intelligence', rand(0, 1), 'no_bonus'
 
 		gs 'willpower', 'chore', 'self', iif(grupTipe = 4 and trait_vars['academic'] = 0, 'hard', iif(trait_vars['academic'] > 0, 'easy', 'medium'))
 		if trait_vars['academic'] = 2:
@@ -60,33 +60,33 @@ if $ARGS[0] = 'credit_elective':
 			will_cost = 0
 		end
 
-		if pcs_willpwr >= will_cost:
+		if pcs_willpower >= will_cost:
 			if will_cost > 0: gs 'willpower', 'pay', 'self', 'chore'
 			trait_vars['academic_lessons'] += 1
 
 			if $glss_elective = 'Computers 101' or $glss_elective = 'Computers 102':
-				gs 'exp_gain', 'compskl', rand(0, 1)
+				gs 'exp_gain', 'computer_skill', rand(0, 1)
 			elseif $glss_elective = 'Psychology 101' or $glss_elective = 'Psychology 102':
-				gs 'exp_gain', 'humint', rand(0, 1)
+				gs 'exp_gain', 'people_skills', rand(0, 1)
 			elseif $glss_elective = 'Asian Studies 101':
 				if rand(0, 1) = 1:
-					gs 'exp_gain', 'prcptn', rand(0, 1)
+					gs 'exp_gain', 'perception', rand(0, 1)
 				else
-					gs 'exp_gain', 'humint', rand(0, 1)
+					gs 'exp_gain', 'people_skills', rand(0, 1)
 				end
 			elseif $glss_elective = 'Asian Studies 102':
-				!! Upstream bug: the real 102 handler grants compskl, not
-				!! prcptn/humint like 101 - replicated verbatim.
-				gs 'exp_gain', 'compskl', rand(0, 1)
+				!! Upstream bug: the real 102 handler grants computer_skill, not
+				!! perception/people_skills like 101 - replicated verbatim.
+				gs 'exp_gain', 'computer_skill', rand(0, 1)
 			elseif $glss_elective = 'African Studies 101':
 				if rand(0, 1) = 1:
-					gs 'exp_gain', 'prcptn', rand(0, 1)
+					gs 'exp_gain', 'perception', rand(0, 1)
 				else
-					gs 'exp_gain', 'humint', rand(0, 1)
+					gs 'exp_gain', 'people_skills', rand(0, 1)
 				end
 			elseif $glss_elective = 'African Studies 102':
 				!! Same upstream bug as Asian Studies 102 - replicated verbatim.
-				gs 'exp_gain', 'compskl', rand(0, 1)
+				gs 'exp_gain', 'computer_skill', rand(0, 1)
 			end
 		end
 	end

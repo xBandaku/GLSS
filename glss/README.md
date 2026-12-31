@@ -1,11 +1,11 @@
 # GLSS: Girl Life School Skip
 
-A mod for Girl Life (English Community Version) that makes the Pavlovsk school routine and the university routine optional. Independent features, all **off by default**, toggled in-game:
+A mod for Girl Life (English Community Version) that makes the Pavlovsk school routine and the university routine optional. Independent features, all **off by default**, toggled in-game. For Girl Life 0.9.9.6.
 
 ## School
 
-- **One-click school day**: a new hallway action, *"GLSS: Attend the rest of the school day automatically"*, sits Sveta through every remaining lesson with the selected participation level and jumps the clock to the end of the school day (14:00). Attendance, homework, and grade gains are all credited. Available in the morning hallway and between classes.
-- **Ghost attendance**: school happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days Sveta is suspended), the mother confrontation ladder never fires, and truancy can no longer get you expelled.
+- **One-click school day**: a new hallway action, *"GLSS: Attend the rest of the school day automatically"*, sits Sveta through every remaining lesson with the selected participation level and jumps the clock to the end of the school day (14:00). Closing a menu on that last screen brings her back to it. Attendance, homework, and grade gains are all credited. Available in the morning hallway and between classes.
+- **Ghost attendance**: school happens without you. On every school day from 8:00, attendance and lesson credit are recorded automatically no matter where Sveta is. No absences accrue (except on days Sveta is suspended), also not for school days skipped in one time jump, which earn no lesson credit. The mother confrontation ladder never fires, and truancy can no longer get you expelled.
 - **Auto-lunch**: on automated days Sveta eats a bagged lunch from home when available, otherwise buys cafeteria food (50 ₽) when affordable, otherwise skips. Uses the game's silent `_stats` food handlers and the same money API as the real cafeteria. Off by default.
 
 ## University
@@ -17,11 +17,11 @@ A mod for Girl Life (English Community Version) that makes the Pavlovsk school r
 ## Design notes
 
 - School and university have separate participation settings: listening (default), active participation, and attendance only. Listening and active participation pay the normal listening willpower cost once per lesson. If unaffordable, only attendance is credited. Active school bonuses use the real subject attributes or skills; PE receives attendance only. Experience, academic-trait progress and social rewards remain part of manual lessons. Electives retain their separate rewards and costs.
-- School absence credit mirrors ordinary attendance. University automation marks due exams completed, but every subject still needs a grade above 40 to pass.
-- If manual school work adds classroom credit later that day, GLSS removes its own recorded grade contribution for that subject and refunds its participation cost at the next location or sleep hook. Manual classroom scenes remain available. This cannot correct credit awarded by older versions before the tracking data existed.
+- School absence credit mirrors ordinary attendance. The game counts an absence for every school day inside one time jump, so `mod_glss_stat` compares the count with the one before the jump and takes back the days in between. University automation marks due exams completed, but every subject still needs a grade above 40 to pass.
+- If a school lesson attended in person adds credit later that day, GLSS removes its own recorded grade contribution for that subject and refunds its participation cost at the next location or sleep hook. Homework raises the same weekly counter but keeps the automated credit; a real lesson is recognised by the day flag that the game's `attend_class` sets. Manual classroom scenes remain available. This cannot correct credit awarded by older versions before the tracking data existed.
 - Automated lunch is limited to one successful meal per day. Ghost lunch waits for a location or sleep hook between 12:00 and 14:00. Manual meals are not tracked by this guard.
 - One-click actions are only injected when the regular class/exam actions are on screen (checked via `$curacts`), so special morning scenes, campus random events, and interactive NPC hooks are never bypassed.
-- Automated days deliberately skip the social layer of each life stage (`gschool_socialchg`, gossip, classroom events for school; campus events and elective NPC content for university): friendships and story arcs only progress when you attend in person.
+- Automated days deliberately skip the social layer of each life stage (`school_social_standing_1`, gossip, classroom events for school; campus events and elective NPC content for university): friendships and story arcs only progress when you attend in person.
 - Grade/exam credit runs at most once per game day per period, guarding against double-dipping between features that could both fire the same day.
 
 ## Building
@@ -32,6 +32,22 @@ Requires the reference Girl Life checkout at `../reference/nightly` (for `tools/
 - Linux/macOS: run `bash Make_mod.sh` (macOS is untested)
 
 Either produces `glss.qsp`.
+
+## 0.4.3 changes
+
+School days skipped in one time jump no longer count as absences while ghost attendance is on. Suspended days still do.
+
+## 0.4.2 changes
+
+Closing a menu after the one-click school day returns to the end-of-day screen. It used to return to the school hallway at 14:00.
+
+## 0.4.1 changes
+
+Homework done on the same day no longer removes the automated lesson credit of the subjects that have homework.
+
+## 0.4 changes
+
+GLSS now supports Girl Life 0.9.9.6, and no longer 0.9.9.2. The game renamed its school and university locations, skills, willpower, and school break variables, so on 0.9.9.6 the older mod never offered the one-click school day, usually credited attendance only, and ran on school holidays. Learning Theories 202 now credits its question bonus to its own subject, as the game does.
 
 ## 0.3.1 changes
 
@@ -50,7 +66,7 @@ npm ci --prefix glss/tests --ignore-scripts
 node glss/tests/automation.mjs reference/nightly
 ```
 
-The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It does not replace a full-game test or a 5.7 player test.
+The suite runs both source scripts and the compiled `glss.qsp` in QSP WASM. It uses the supplied checkout for real grading, homework, willpower, scheduling and Russian lesson code. Clock, money, meals and peripheral scene services are fixtures. It covers participation costs, manual/automated grade overlap, partial days, day rollover, lunch guards, late arrivals, electives and exams. It also checks that every location, variable and array key the mod uses exists in the game. It does not replace a full-game test.
 
 ## Installing
 

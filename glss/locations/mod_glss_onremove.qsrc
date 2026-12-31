@@ -1,0 +1,10 @@
+# mod_glss_onremove
+!! mod_system calls this location just before the mod is removed. The menu she
+!! is in must not return to a location that is about to disappear.
+
+if $menu_loc = 'mod_glss_functions':
+	$menu_loc = 'school_grounds'
+	$menu_arg = 'main'
+end
+
+--- mod_glss_onremove ---------------------------------

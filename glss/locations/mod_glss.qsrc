@@ -1,21 +1,21 @@
 # mod_glss
 !! GLSS main dispatcher.
-!! mod_system calls this location on every location change (via LOCA) and
-!! from the sleep trigger hooks. It must remain silent because it runs
-!! after the destination has prepared its screen and actions.
+!! mod_system calls this location on every location change (via LOCA), and
+!! mod_glss_sleep calls it from the sleep hooks. It must remain silent
+!! because it runs after the destination has prepared its screen and actions.
 
 gs 'mod_glss_functions', 'reconcile_grades'
 glss_saved_will_cost = will_cost
 
 if glss['ghost_school'] = 1 or glss['auto_school'] = 1:
 	!! Shared gate: schoolgirl start, still enrolled, not expelled, term time, school day.
-	!! Upstream locks the school during a suspension (gschool_grounds), so ghost credit must not run then either.
-	if $start_type['loc'] = 'sg' and gschoolVars['school_diploma'] = 0 and gschoolVars['block'] = 0 and suspended['on'] ! 1 and kanikuli = 0 and week < 6:
+	!! Upstream locks the school during a suspension (school_grounds), so ghost credit must not run then either.
+	if $start_type['loc'] = 'sg' and gschoolVars['school_diploma'] = 0 and gschoolVars['block'] = 0 and suspended['on'] ! 1 and school_break = 0 and week < 6:
 		!! -------------------------------------------------------------
 		!! Ghost attendance
 		!! Once the school day has started (8:00), silently credit
 		!! attendance and average grades for today, wherever the player
-		!! is. Mirrors the credit block at the top of gschool_lessons
+		!! is. Mirrors the credit block at the top of school_day
 		!! 'morning'. The hourly absence tick in hourly_events adds +1
 		!! every school day and real attendance takes it back with -1;
 		!! the ghost credit does the same, so absences net to zero.
@@ -33,9 +33,9 @@ if glss['ghost_school'] = 1 or glss['auto_school'] = 1:
 		!! same uniform and Niko conditions and the same demerit. The morning
 		!! hallway will not credit attendance twice, and manual lessons replace
 		!! the automated credit through reconcile_grades.
-		if glss['ghost_school'] = 1 and glss['ghost_day'] = daystart and hour = 8 and $curloc = 'gschool_grounds' and $loc_arg = 'main' and NikoEv ! 10:
+		if glss['ghost_school'] = 1 and glss['ghost_day'] = daystart and hour = 8 and $curloc = 'school_grounds' and $loc_arg = 'main' and nikoQW['progress'] ! 10:
 			if (PCloStyle2 = 4 or cheatVars['school_clothing'] ! 0) and instr($ucase($curacts), '''BUILDING''') = 0:
-				act '<b>Rush to class</b>': demerit += 10 & gt 'gschool_grounds', 'building'
+				act '<b>Rush to class</b>': demerit += 10 & gt 'school_grounds', 'building'
 			end
 		end
 
@@ -46,7 +46,7 @@ if glss['ghost_school'] = 1 or glss['auto_school'] = 1:
 		!! scenes (principal summons, grade check, game night invite,
 		!! cheerleading) are never bypassed.
 		!! -------------------------------------------------------------
-		if glss['auto_school'] = 1 and $curloc = 'gschool_lessons' and hour < 14:
+		if glss['auto_school'] = 1 and $curloc = 'school_day' and hour < 14:
 			if instr($curacts, 'Go to first period') > 0:
 				!! Morning hallway: start from period 0, like the vanilla 'Go to first period' action does.
 				act 'GLSS: Attend the whole school day automatically': school_period = 0 & gt 'mod_glss_functions', 'auto_day'
@@ -91,6 +91,8 @@ if glss['ghost_uni'] = 1 or glss['auto_uni'] = 1:
 		end
 	end
 end
+
+gs 'mod_glss_functions', 'skipped_absences'
 
 will_cost = glss_saved_will_cost
 killvar 'glss_saved_will_cost'

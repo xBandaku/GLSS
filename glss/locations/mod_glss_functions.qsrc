@@ -4,9 +4,9 @@
 !! ---------------------------------------------------------------------
 !! ghost_credit
 !! Background credit for a full school day. Mirrors the attendance
-!! bookkeeping at the top of gschool_lessons 'morning'. Runs silently
+!! bookkeeping at the top of school_day 'morning'. Runs silently
 !! from the dispatcher, so it must not print or change the screen.
-!! Deliberately skipped: gschool_socialchg (interactive school social
+!! Deliberately skipped: school_social_standing_1 (interactive school social
 !! life) and the uniform check - Sveta was never really there.
 !! ---------------------------------------------------------------------
 if $ARGS[0] = 'ghost_credit':
@@ -26,9 +26,59 @@ end
 
 
 !! ---------------------------------------------------------------------
+!! skipped_absences
+!! A time jump over several days adds one absence for each school day in
+!! it, and the dispatcher only sees the day she lands on. While ghost
+!! attendance is on, take back the absences of the days in between.
+!! Runs after every stat and at the end of the dispatcher, so the values
+!! from the last call are the state just before the jump. Days during a
+!! suspension stay absences. Never credits a lesson.
+!! ---------------------------------------------------------------------
+if $ARGS[0] = 'skipped_absences':
+	!! Leave out the absence of today: ghost_credit or the real attendance takes it back,
+	!! before or after the game counts it.
+	glss_temp_absences = gschoolVars['absence_count']
+	if gschoolVars['last_attendance'] = daystart and gschoolVars['last_absence'] ! daystart and hour < 13:
+		glss_temp_absences += 1
+	elseif gschoolVars['last_absence'] = daystart and gschoolVars['last_attendance'] ! daystart and suspended['on'] ! 1:
+		glss_temp_absences -= 1
+	end
+
+	if glss['ghost_school'] = 1 and glss['absence_day'] > 0 and daystart > glss['absence_day'] and gschoolVars['block'] = 0 and suspended['on'] ! 1:
+		glss_temp_forgive = glss_temp_absences - glss['absence_known']
+		if glss['absence_suspended'] = 1:
+			!! The suspension ended during the jump: only weekdays after it can be forgiven.
+			glss_temp_free = 0
+			glss_temp_i = 1
+			:glss_free_days_loop
+			if glss_temp_i <= daystart - suspended['day']:
+				if (week + 6 - (glss_temp_i mod 7)) mod 7 < 5: glss_temp_free += 1
+				glss_temp_i += 1
+				jump 'glss_free_days_loop'
+			end
+			if glss_temp_forgive > glss_temp_free: glss_temp_forgive = glss_temp_free
+			killvar 'glss_temp_free'
+			killvar 'glss_temp_i'
+		end
+		if glss_temp_forgive > 0:
+			gschoolVars['absence_count'] -= glss_temp_forgive
+			glss_temp_absences -= glss_temp_forgive
+		end
+		killvar 'glss_temp_forgive'
+	end
+
+	glss['absence_known'] = glss_temp_absences
+	glss['absence_day'] = daystart
+	glss['absence_suspended'] = suspended['on']
+	killvar 'glss_temp_absences'
+	exit
+end
+
+
+!! ---------------------------------------------------------------------
 !! auto_lunch
 !! Smart lunch policy for automated school days, mirroring the choices
-!! in gschool_lunch 'cafeteria': bagged lunch from home when living at
+!! in school_lunch 'cafeteria': bagged lunch from home when living at
 !! the parents home, otherwise buy cafeteria food (50 RUB) when she
 !! can afford it, otherwise go hungry. Uses the silent _stats food
 !! handlers so it is safe to run from the dispatcher. Reports what
@@ -65,11 +115,6 @@ end
 !! drained by the normal stat processing of the elapsed time.
 !! ---------------------------------------------------------------------
 if $ARGS[0] = 'auto_day':
-	*clr & cla
-	$menu_loc = 'gschool_lessons'
-	$menu_arg = 'short_break'
-	$location_type = 'public_indoors'
-	menu_off = 0
 	killvar 'breaktype'
 
 	gs 'mod_glss_functions', 'day_grades', school_period
@@ -80,23 +125,40 @@ if $ARGS[0] = 'auto_day':
 
 	if hour*60 + minut < 14*60: minut += 14*60 - (hour*60 + minut)
 	school_period = 0
+	glss['day_end_lunch'] = glss_temp_lunch
+	killvar 'glss_temp_lunch'
+	gs 'mod_glss_functions', 'day_end'
+	exit
+end
+
+
+!! ---------------------------------------------------------------------
+!! day_end
+!! The screen after the one-click school day. It is its own menu return
+!! point, so it must only show things and never credit or move the clock.
+!! ---------------------------------------------------------------------
+if $ARGS[0] = 'day_end':
+	*clr & cla
+	$menu_loc = 'mod_glss_functions'
+	$menu_arg = 'day_end'
+	gs 'core_library', 'setloctype', 'public', 'indoors'
+	menu_off = 0
 	gs 'stat'
 
-	$func('wrap', 'header center b', 'School')
+	$func('wrap', 'header center h3', 'School')
 	'<center><img <<$set_imgh>> src="images/locations/pavlovsk/school/building/gschool_hall0<<rand(0,2)>>.jpg"></center>'
 	'You put your head down and let the school day carry you along: lessons, breaks and hallway chatter blur together until the final bell rings.'
-	if glss_temp_lunch = 1:
+	if glss['day_end_lunch'] = 1:
 		'<i>You ate the bagged lunch from home during the midday break.</i>'
-	elseif glss_temp_lunch = 2:
+	elseif glss['day_end_lunch'] = 2:
 		'<i>You bought lunch at the cafeteria for <<$func(''money'', ''string_price'', 50)>> during the midday break.</i>'
-	elseif glss_temp_lunch = 0:
+	elseif glss['day_end_lunch'] = 0:
 		'<i>You didn''t stop for lunch, so grab something to eat if you''re hungry.</i>'
-	elseif glss_temp_lunch = 3:
+	elseif glss['day_end_lunch'] = 3:
 		'<i>GLSS already provided lunch today.</i>'
 	end
-	killvar 'glss_temp_lunch'
 
-	act 'Head out to the school grounds': gt 'gschool_grounds', 'main'
+	act 'Head out to the school grounds': gt 'school_grounds', 'main'
 	exit
 end
 
@@ -105,7 +167,7 @@ end
 !! day_grades
 !! Grade credit for the current day of lessons from period ARGS[1] onwards.
 !! The subject table matches the real lesson dispatcher in
-!! gschool_lessons 'schedule' (periods 2 and 5 are breaks). Each class
+!! school_day 'schedule' (periods 2 and 5 are breaks). Each class
 !! gets attendance and the selected participation bonuses.
 !! Runs at most once per game day.
 !! ---------------------------------------------------------------------
@@ -113,8 +175,7 @@ if $ARGS[0] = 'day_grades':
 	if glss['grades_day'] = daystart: exit
 	glss['grades_day'] = daystart
 	glss['school_credit_day'] = daystart
-	killvar 'glss_school_gain'
-	killvar 'glss_school_after'
+	killvar 'glss_school_credit'
 	killvar 'glss_school_cost'
 	killvar '$glss_school_subject'
 
@@ -133,12 +194,13 @@ if $ARGS[0] = 'day_grades':
 	if $glss_subj[glss_i] ! '':
 		$glss_school_subject[] = $glss_subj[glss_i]
 		glss_grade_before = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain']
-		glss_will_before = pcs_willpwr
+		glss_will_before = pcs_willpower
 		gs 'grades', 'attend_class', 'school', $glss_subj[glss_i]
 		gs 'mod_glss_functions', 'school_activity', $glss_subj[glss_i]
-		glss_school_after[$glss_subj[glss_i]] = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain']
-		glss_school_gain[$glss_subj[glss_i]] = glss_school_after[$glss_subj[glss_i]] - glss_grade_before
-		glss_school_cost[$glss_subj[glss_i]] = glss_will_before - pcs_willpwr
+		glss_school_credit[$glss_subj[glss_i]] = class['school_<<$glss_subj[glss_i]>>_weekly_grade_gain'] - glss_grade_before
+		!! attend_class set this flag to 1. Only a real lesson sets it back to 1; the game itself never reads it.
+		class['school_<<$glss_subj[glss_i]>>_class_day_<<week>>'] = 2
+		glss_school_cost[$glss_subj[glss_i]] = glss_will_before - pcs_willpower
 	end
 	glss_i += 1
 	if glss_i < 8: jump 'glss_subj_loop'
@@ -159,7 +221,7 @@ if $ARGS[0] = 'pay_attention':
 	elseif trait_vars['academic'] >= 3:
 		will_cost = 0
 	end
-	if pcs_willpwr >= will_cost:
+	if pcs_willpower >= will_cost:
 		if will_cost > 0: gs 'willpower', 'pay', 'self', 'chore'
 		result = 1
 	end
@@ -172,22 +234,22 @@ if $ARGS[0] = 'school_activity':
 	!! PE has no listening branch; exercise and its rewards remain manual.
 	if glss['school_participation'] = 2 or $ARGS[1] = 'pe': exit
 	if func('mod_glss_functions', 'pay_attention') = 0: exit
-	gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_intel
+	gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['intelligence']
 	if glss['school_participation'] ! 1: exit
 	if $ARGS[1] = 'comp':
-		gs 'grades', 'class_activity_skill', 'school', 'comp', pcs_compskl
+		gs 'grades', 'class_activity_skill', 'school', 'comp', skill['computer_skill']
 	elseif $ARGS[1] = 'mus':
-		gs 'grades', 'class_activity_skill', 'school', 'mus', max(pcs_vokal, pcs_instrmusic)
+		gs 'grades', 'class_activity_skill', 'school', 'mus', max(skill['singing'], skill['instrumental_music'])
 	elseif $ARGS[1] = 'art':
-		gs 'grades', 'class_activity_skill', 'school', 'art', pcs_artskls
+		gs 'grades', 'class_activity_skill', 'school', 'art', skill['art']
 	elseif $ARGS[1] = 'shop':
-		gs 'grades', 'class_activity_skill', 'school', 'shop', pcs_hndiwrk
+		gs 'grades', 'class_activity_skill', 'school', 'shop', skill['handiwork']
 	elseif $ARGS[1] = 'lit':
-		gs 'grades', 'class_activity_attributes', 'school', 'lit', pcs_prcptn
+		gs 'grades', 'class_activity_attributes', 'school', 'lit', skill['perception']
 	elseif $ARGS[1] = 'rus' or $ARGS[1] = 'eng':
-		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_chrsm
+		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['charisma']
 	else
-		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], pcs_intel
+		gs 'grades', 'class_activity_attributes', 'school', $ARGS[1], skill['intelligence']
 	end
 	exit
 end
@@ -198,12 +260,13 @@ if $ARGS[0] = 'reconcile_grades':
 	:glss_credit_loop
 	if glss_check_i < arrsize('$glss_school_subject'):
 		$glss_check_subject = $glss_school_subject[glss_check_i]
-		!! Only classroom code adds to this counter during a day. Homework
-		!! uses optional_weekly_grade_gain, so it does not replace attendance.
-		if glss_school_gain[$glss_check_subject] > 0 and class['school_<<$glss_check_subject>>_weekly_grade_gain'] > glss_school_after[$glss_check_subject]:
-			class['school_<<$glss_check_subject>>_weekly_grade_gain'] -= glss_school_gain[$glss_check_subject]
-			pcs_willpwr = min(willpowermax, pcs_willpwr + glss_school_cost[$glss_check_subject])
-			glss_school_gain[$glss_check_subject] = 0
+		!! Homework raises the same weekly counter as lessons, so a higher
+		!! counter alone does not mean that she attended. Every real lesson
+		!! starts with attend_class, which sets the day flag back to 1.
+		if glss_school_credit[$glss_check_subject] > 0 and class['school_<<$glss_check_subject>>_class_day_<<week>>'] = 1:
+			class['school_<<$glss_check_subject>>_weekly_grade_gain'] -= glss_school_credit[$glss_check_subject]
+			pcs_willpower = min(pcs_willpower_max, pcs_willpower + glss_school_cost[$glss_check_subject])
+			glss_school_credit[$glss_check_subject] = 0
 			glss_school_cost[$glss_check_subject] = 0
 		end
 		glss_check_i += 1

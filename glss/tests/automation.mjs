@@ -47,38 +47,79 @@ if university['semester_week'] > 0: gs 'uni_lessons', 'schedule'
 if university['exam_week'] > 0: gs 'uni_lessons', 'exam_schedule'
 act 'Go to your room': gt 'uni_dorm'
 --- uni_grounds ---
-# gschool_lessonsev1
+# school_lesson_events_2
 act 'Leave the lesson': gt 'test_hallway'
---- gschool_lessonsev1 ---
-# gschool_lessons
+--- school_lesson_events_2 ---
+# school_day
 *clr & cla
 if $ARGS[0] = 'morning':
-	act 'Go to first period': school_period = 0 & gt 'gschool_lessons', 'schedule'
-	act 'Skip first period': school_period = 1 & gt 'gschool_lessons', 'skip'
+	act 'Go to first period': school_period = 0 & gt 'school_day', 'schedule'
+	act 'Skip first period': school_period = 1 & gt 'school_day', 'skip'
 end
 if $ARGS[0] = 'summons': act 'Follow': gt 'test_hallway'
 if $ARGS[0] = 'short_break':
-	if school_period = 2: act 'Time for morning break': gt 'gschool_lessons', 'schedule'
-	if school_period = 5: act 'Time for lunch break': gt 'gschool_lessons', 'schedule'
-	if school_period = 3: act 'Go to next class': gt 'gschool_lessons', 'schedule'
+	if school_period = 2: act 'Time for morning break': gt 'school_day', 'schedule'
+	if school_period = 5: act 'Time for lunch break': gt 'school_day', 'schedule'
+	if school_period = 3: act 'Go to next class': gt 'school_day', 'schedule'
 end
---- gschool_lessons ---
-# gschool_grounds
+--- school_day ---
+# school_grounds
 *clr & cla
-$loc = 'gschool_grounds' & $loc_arg = $ARGS[0]
-if $ARGS[0] = 'main' and hour = 8 and gschoolVars['last_attendance'] <> daystart: act '<b>Rush to class</b>': demerit += 10 & gt 'gschool_grounds', 'building'
+$loc = 'school_grounds' & $loc_arg = $ARGS[0]
+if $ARGS[0] = 'main' and hour = 8 and gschoolVars['last_attendance'] <> daystart: act '<b>Rush to class</b>': demerit += 10 & gt 'school_grounds', 'building'
 if $ARGS[0] = 'building': act 'Continue': gt 'test_hallway'
---- gschool_grounds ---
+--- school_grounds ---
 # test_hallway
 --- test_hallway ---
 `;
-const upstream = ['grades', 'willpower', 'uni_lessons', 'uni_programs', 'gschool_lessons1'];
-const parts = [fixtures, ...upstream.map(name => fs.readFileSync(path.join(game, 'locations', `${name}.qsrc`), 'utf8'))];
+// The game sorts its locations into subfolders, so find each file by name.
+const gameFiles = new Map(fs.readdirSync(path.join(game, 'locations'), { recursive: true })
+  .filter(f => f.endsWith('.qsrc')).map(f => [path.basename(f, '.qsrc'), path.join(game, 'locations', f)]));
+const upstream = ['core_library', 'grades', 'willpower', 'uni_lessons', 'uni_programs', 'school_lessons_2'];
+// A time jump: the game's real absence rule for every hour and its real end of a suspension for every day.
+const gameCode = (name, pattern) => {
+  const found = fs.readFileSync(gameFiles.get(name), 'utf8').match(pattern);
+  assert.ok(found, `${name} no longer has ${pattern}`);
+  return found[0];
+};
+const absence = gameCode('hourly_events', /^if hour >= 8 and hour < 14 and week < 6 .*\r?\n(?:\t.*\r?\n)+end/m);
+const suspensionEnd = gameCode('cikl', /^if suspended\['day'\] = daystart:.*/m);
+const jump = `# test_jump
+:next_hour
+hour += 1
+${absence}
+if hour >= 24:
+	hour = 0 & daystart += 1 & week = week mod 7 + 1
+	${suspensionEnd}
+end
+ARGS[0] -= 1
+if ARGS[0] > 0: jump 'next_hour'
+gs 'mod_glss_stat'
+if $onnewloc ! '': gs $onnewloc
+--- test_jump ---`;
+const parts = [fixtures, jump, ...upstream.map(name => fs.readFileSync(gameFiles.get(name), 'utf8'))];
 const modDir = path.resolve(here, '../locations');
 const sourceLocations = fs.readdirSync(modDir).filter(f => f.endsWith('.qsrc')).sort()
   .map(f => fs.readFileSync(path.join(modDir, f), 'utf8')).join('\n');
 const source = writeQsp(readQsps([...parts, sourceLocations].join('\n')));
 const compiled = fs.readFileSync(path.resolve(here, '../glss.qsp'));
+
+// QSP reads an unknown variable as 0 and never reports it, so a rename in the game would go unnoticed.
+const gameSource = [...gameFiles.values()].map(f => fs.readFileSync(f, 'utf8')).join('\n').toLowerCase();
+const gameWords = new Set(gameSource.match(/[a-z_]\w*/g));
+const modCode = sourceLocations.toLowerCase().replace(/^(?:\s*!!|#|---).*$/gm, '');
+const missing = new Set();
+for (const [, name] of modCode.matchAll(/\b(?:gs|gt|func\()\s*'([^'<]+)'/g)) {
+  if (!name.startsWith('mod_glss') && !gameFiles.has(name.replace('$', '_'))) missing.add(name);
+}
+for (const [entry, name] of modCode.matchAll(/\b([a-z]\w*)\['\w+'\]/g)) {
+  if (name !== 'glss' && !gameSource.includes(entry)) missing.add(entry);
+}
+for (const [name] of modCode.replace(/'(?:[^']|'')*'/g, "''").matchAll(/\b[a-z_]\w*/g)) {
+  if (!name.startsWith('glss') && !gameWords.has(name)) missing.add(name);
+}
+assert.deepEqual([...missing], [], 'Names the mod uses that the game does not have');
+
 const binary = writeQsp([...readQsps(parts.join('\n')), ...readQsp(compiled.buffer.slice(compiled.byteOffset, compiled.byteOffset + compiled.length))]);
 const wasm = fs.readFileSync(pkg('wasm-engine', 'qsp-engine.wasm'));
 const api = await initQspEngine(wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.length));
@@ -98,7 +139,7 @@ const click = text => {
   api.execSelectedAction();
   assert.deepEqual(errors, []);
 };
-const setup = extra => exec(`killall & daystart = 100 & week = 1 & hour = 8 & pcs_stam = 100 & stammax = 100 & pcs_sleep = 100 & pcs_energy = 100 & pcs_hydra = 100 & pcs_mood = 100 & pcs_intel = 50 & pcs_chrsm = 80 & pcs_willpwr = 100 & willpowermax = 100 & pcs_compskl = 15 & pcs_vokal = 20 & pcs_instrmusic = 35 & pcs_artskls = 25 & pcs_hndiwrk = 45 & pcs_prcptn = 65 & $start_type['loc'] = 'sg' & university['student'] = 1 & university['enrolled_in_semester'] = 1 & university['semester_week'] = 3 & $university['enrolled_in'] = 'nursing' & ${extra || 'test_cash = 100'}`);
+const setup = extra => exec(`killall & daystart = 100 & week = 1 & hour = 8 & pcs_stamina = 100 & pcs_stamina_max = 100 & pcs_sleep = 100 & pcs_food = 100 & pcs_water = 100 & pcs_mood = 100 & skill['intelligence'] = 50 & skill['charisma'] = 80 & pcs_willpower = 100 & pcs_willpower_max = 100 & skill['computer_skill'] = 15 & skill['singing'] = 20 & skill['instrumental_music'] = 35 & skill['art'] = 25 & skill['handiwork'] = 45 & skill['perception'] = 65 & $start_type['loc'] = 'sg' & university['student'] = 1 & university['enrolled_in_semester'] = 1 & university['semester_week'] = 3 & $university['enrolled_in'] = 'nursing' & ${extra || 'test_cash = 100'}`);
 const tests = [];
 const test = (name, body) => tests.push([name, body]);
 
@@ -107,18 +148,18 @@ test('school listening pays willpower, PE has attendance only, repeat is inert',
   exec("gs 'mod_glss_functions', 'day_grades', 0");
   assert.equal(gain('math'), 20);
   assert.equal(gain('pe'), 10);
-  assert.equal(value('pcs_willpwr'), 70);
+  assert.equal(value('pcs_willpower'), 70);
   exec("gs 'mod_glss_functions', 'day_grades', 0");
   assert.equal(gain('math'), 20);
-  assert.equal(value('pcs_willpwr'), 70);
+  assert.equal(value('pcs_willpower'), 70);
 });
 test('attendance-only and unaffordable listening give no bonus or cost', () => {
-  for (const setting of ["glss['school_participation'] = 2", 'pcs_willpwr = 0']) {
+  for (const setting of ["glss['school_participation'] = 2", 'pcs_willpower = 0']) {
     setup(setting);
-    const before = value('pcs_willpwr');
+    const before = value('pcs_willpower');
     exec("gs 'mod_glss_functions', 'day_grades', 0");
     assert.equal(gain('math'), 10);
-    assert.equal(value('pcs_willpwr'), before);
+    assert.equal(value('pcs_willpower'), before);
   }
 });
 test('academic traits halve or remove the real willpower cost', () => {
@@ -126,7 +167,7 @@ test('academic traits halve or remove the real willpower cost', () => {
     setup(`trait_vars['academic'] = ${trait}`);
     exec("test_attention = func('mod_glss_functions', 'pay_attention')");
     assert.equal(value('test_attention'), 1);
-    assert.equal(value('pcs_willpwr'), 100 - expected);
+    assert.equal(value('pcs_willpower'), 100 - expected);
   }
 });
 test('silent participation preserves the cost prepared by the current scene', () => {
@@ -137,23 +178,23 @@ test('silent participation preserves the cost prepared by the current scene', ()
   assert.equal(value('will_cost'), 37);
 });
 test('active school bonuses use each subject skill or attribute', () => {
-  for (const [subject, kind, stat] of [['comp','skill','pcs_compskl'], ['mus','skill','max(pcs_vokal, pcs_instrmusic)'], ['art','skill','pcs_artskls'], ['shop','skill','pcs_hndiwrk'], ['lit','attributes','pcs_prcptn'], ['rus','attributes','pcs_chrsm'], ['math','attributes','pcs_intel']]) {
+  for (const [subject, kind, stat] of [['comp','skill',"skill['computer_skill']"], ['mus','skill',"max(skill['singing'], skill['instrumental_music'])"], ['art','skill',"skill['art']"], ['shop','skill',"skill['handiwork']"], ['lit','attributes',"skill['perception']"], ['rus','attributes',"skill['charisma']"], ['math','attributes',"skill['intelligence']"]]) {
     setup("glss['school_participation'] = 1");
     exec(`gs 'mod_glss_functions', 'school_activity', '${subject}'`);
     const actual = gain(subject);
-    exec(`gs 'grades', 'class_activity_attributes', 'expected', '${subject}', pcs_intel & gs 'grades', 'class_activity_${kind}', 'expected', '${subject}', ${stat}`);
+    exec(`gs 'grades', 'class_activity_attributes', 'expected', '${subject}', skill['intelligence'] & gs 'grades', 'class_activity_${kind}', 'expected', '${subject}', ${stat}`);
     assert.equal(actual, keyed('class', `expected_${subject}_weekly_grade_gain`), subject);
-    assert.equal(value('pcs_willpwr'), 94);
+    assert.equal(value('pcs_willpower'), 94);
   }
 });
 test('manual lesson keeps its scenes and replaces automated credit once', () => {
   setup("glss['school_participation'] = 1 & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss'");
   exec("gs 'mod_glss'");
   assert.equal(gain('rus'), 33);
-  const before = value('pcs_willpwr');
-  exec("gt 'gschool_lessons1', 'russian'");
+  const before = value('pcs_willpower');
+  exec("gt 'school_lessons_2', 'russian'");
   assert.equal(gain('rus'), 10);
-  assert.equal(value('pcs_willpwr'), before + 6);
+  assert.equal(value('pcs_willpower'), before + 6);
   click('Listen attentively');
   click('Ask a question');
   click('Wait for the end');
@@ -162,9 +203,37 @@ test('manual lesson keeps its scenes and replaces automated credit once', () => 
   exec("gs 'mod_glss'");
   assert.equal(gain('rus'), 33);
 });
-test('homework and unrelated subjects do not cancel automated credit', () => {
+// The game's own class list, so the homework code runs on the real subjects.
+const classes = fs.readFileSync(gameFiles.get('intro_functions'), 'utf8').match(/gs 'grades', 'createclass', 'school', .*/g).join(' & ');
+test('same-day homework keeps the automated credit of every subject', () => {
+  const subjects = ['math', 'rus', 'lit', 'art', 'bio', 'eng', 'geo', 'sci', 'his', 'shop', 'comp', 'mus', 'pe'];
+  const gains = () => subjects.map(gain);
+  for (let week = 1; week <= 5; week++) {
+    for (const homework of ["'yes', 1", "'no', 2"]) {
+      setup(`week = ${week}`);
+      exec(`${classes} & gs 'grades', 'homework', 'school', ${homework}`);
+      const fromHomework = gains();
+      assert.equal(fromHomework.filter(points => points > 0).length, 9);
+      setup(`week = ${week}`);
+      exec(`${classes} & gs 'mod_glss_functions', 'day_grades', 0`);
+      const credited = gains();
+      const willpower = value('pcs_willpower');
+      exec(`gs 'grades', 'homework', 'school', ${homework} & gs 'mod_glss'`);
+      assert.deepEqual(gains(), credited.map((points, i) => points + fromHomework[i]), `week day ${week}, ${homework}`);
+      assert.equal(value('pcs_willpower'), willpower);
+    }
+  }
+});
+test('a real lesson after homework still replaces only the automated credit', () => {
   setup();
-  exec("gs 'mod_glss_functions', 'day_grades', 0 & class['school_math_optional_weekly_grade_gain'] += 9 & gs 'grades', 'attend_class', 'school', 'comp' & gs 'mod_glss_functions', 'reconcile_grades'");
+  exec(`${classes} & gs 'mod_glss_functions', 'day_grades', 0 & gs 'grades', 'homework', 'school', 'yes', 1 & gs 'mod_glss'`);
+  const before = gain('math');
+  exec("gs 'grades', 'attend_class', 'school', 'math' & gs 'mod_glss' & gs 'mod_glss'");
+  assert.equal(gain('math'), before - 20 + 10);
+});
+test('a lesson in another subject does not cancel automated credit', () => {
+  setup();
+  exec("gs 'mod_glss_functions', 'day_grades', 0 & gs 'grades', 'attend_class', 'school', 'comp' & gs 'mod_glss_functions', 'reconcile_grades'");
   assert.equal(gain('math'), 20);
   assert.equal(gain('comp'), 10);
 });
@@ -232,27 +301,39 @@ test('school one-click appears in the morning and break hallways only', () => {
     ['summons', 0, 7, []],
   ]) {
     setup(`hour = ${hour} & school_period = ${period} & glss['auto_school'] = 1 & $onnewloc = 'mod_glss'`);
-    exec(`gt 'gschool_lessons', '${screen}'`);
+    exec(`gt 'school_day', '${screen}'`);
     assert.deepEqual(glssActions(), expected, `${screen} ${period} ${hour}`);
   }
 });
 test('one-click morning credits the whole day and ends at 14:00', () => {
   setup("hour = 7 & minut = 30 & glss['auto_school'] = 1 & $onnewloc = 'mod_glss'");
-  exec("gt 'gschool_lessons', 'morning'");
+  exec("gt 'school_day', 'morning'");
   click('GLSS: Attend the whole');
   assert.equal(gain('math'), 20);
   assert.equal(gain('bio'), 20);
   assert.equal(gain('pe'), 10);
-  assert.equal(value('pcs_willpwr'), 70);
+  assert.equal(value('pcs_willpower'), 70);
   assert.equal(value('hour'), 14);
   assert.equal(value('minut'), 0);
   assert.equal(value('school_period'), 0);
   assert.equal(value('test_meals'), 0);
   assert.ok(actions.some(a => a.name === 'Head out to the school grounds'));
 });
+test('closing a menu after the one-click day shows the same end-of-day screen', () => {
+  setup("hour = 7 & minut = 30 & glss['auto_school'] = 1 & glss['auto_lunch'] = 1 & $onnewloc = 'mod_glss'");
+  exec("gt 'school_day', 'morning'");
+  click('GLSS: Attend the whole');
+  const state = () => [value('hour'), value('minut'), value('school_period'), gain('math'), value('pcs_willpower'), value('test_cash'), value('test_meals'), actions.map(a => a.name)];
+  const before = state();
+  assert.deepEqual(before.at(-1), ['Head out to the school grounds']);
+  exec('gt $menu_loc, $menu_arg');
+  assert.deepEqual(state(), before);
+  exec("gs 'mod_glss_onremove'");
+  assert.equal(value('$menu_loc'), 'school_grounds', 'removing the mod leaves no return into it');
+});
 test('one-click from the lunch break skips finished periods and eats once', () => {
   setup("hour = 12 & school_period = 5 & glss['auto_school'] = 1 & glss['auto_lunch'] = 1 & test_cash = 100 & $onnewloc = 'mod_glss'");
-  exec("gt 'gschool_lessons', 'short_break'");
+  exec("gt 'school_day', 'short_break'");
   click('GLSS: Attend the rest');
   assert.equal(gain('math'), 0);
   assert.equal(gain('eng'), 0);
@@ -262,9 +343,9 @@ test('one-click from the lunch break skips finished periods and eats once', () =
   assert.equal(value('hour'), 14);
 });
 test('school automation respects enrolment, suspension, holidays and weekends', () => {
-  for (const gate of ["suspended['on'] = 1", "gschoolVars['block'] = 1", 'kanikuli = 1', 'week = 6', "$start_type['loc'] = 'other'", "gschoolVars['school_diploma'] = 1"]) {
+  for (const gate of ["suspended['on'] = 1", "gschoolVars['block'] = 1", 'school_break = 1', 'week = 6', "$start_type['loc'] = 'other'", "gschoolVars['school_diploma'] = 1"]) {
     setup(`hour = 9 & ${gate} & glss['ghost_school'] = 1 & glss['auto_school'] = 1 & $onnewloc = 'mod_glss'`);
-    exec("gt 'gschool_lessons', 'morning'");
+    exec("gt 'school_day', 'morning'");
     assert.equal(actions.some(a => a.name.startsWith('GLSS:')), false, gate);
     assert.equal(keyed('gschoolVars', 'last_attendance'), 0, gate);
     assert.equal(gain('math'), 0, gate);
@@ -281,29 +362,68 @@ test('ghost school keeps the late entrance on the school grounds', () => {
   setup("hour = 8 & PCloStyle2 = 4 & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss'");
   exec("gt 'test_hallway'");
   assert.equal(keyed('gschoolVars', 'last_attendance'), 100);
-  exec("gt 'gschool_grounds', 'main'");
+  exec("gt 'school_grounds', 'main'");
   assert.equal(rush(), 1);
   click('<b>Rush to class</b>');
   assert.equal(value('demerit'), 10);
   assert.equal(keyed('gschoolVars', 'absence_count'), -1);
   // The grounds are the first screen after 8:00: the vanilla action is already there.
   setup("hour = 8 & PCloStyle2 = 4 & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss'");
-  exec("gt 'gschool_grounds', 'main'");
+  exec("gt 'school_grounds', 'main'");
   assert.equal(rush(), 1);
   // No school uniform, a different hour or another grounds screen: nothing is added.
   for (const [extra, screen] of [['PCloStyle2 = 0', 'main'], ['PCloStyle2 = 4 & hour = 9', 'main'], ['PCloStyle2 = 4', 'building']]) {
     setup(`hour = 8 & ${extra} & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss'`);
     exec("gt 'test_hallway'");
-    exec(`gt 'gschool_grounds', '${screen}'`);
+    exec(`gt 'school_grounds', '${screen}'`);
     assert.equal(rush(), 0, `${extra} ${screen}`);
   }
 });
+// Day 100 is a Monday. Every case is one jump; the count starts at 5 to show that older absences stay.
+const absences = (extra, hours) => {
+  setup(`gschoolVars['absence_count'] = 5 & glss['ghost_school'] = 1 & $onnewloc = 'mod_glss' & ${extra}`);
+  exec("gt 'test_hallway'");
+  exec(`gs 'test_jump', ${hours}`);
+  return keyed('gschoolVars', 'absence_count');
+};
+test('a time jump over school days adds no absences during ghost attendance', () => {
+  assert.equal(absences('hour = 7', 96), 5, 'Monday 7:00 to Friday 7:00');
+  assert.equal(absences('hour = 7', 98), 5, 'landing after 8:00 credits that day too');
+  assert.equal(absences("hour = 20 & gschoolVars['last_absence'] = 100 & gschoolVars['absence_count'] = 6", 72), 5, 'Monday was counted and credited before the jump');
+  assert.equal(absences('hour = 7', 24 * 14), 5, 'two weeks');
+  assert.equal(gain('math'), 0, 'skipped days earn no lesson credit');
+  assert.equal(absences("hour = 7 & glss['ghost_school'] = 0", 96), 9, 'ghost attendance off');
+});
+test('attendance before 8:00 and absences from before ghost attendance stay correct over a jump', () => {
+  assert.equal(absences("hour = 7 & gschoolVars['last_attendance'] = 100 & gschoolVars['absence_count'] = 4", 96), 5);
+  absences("hour = 7 & glss['ghost_school'] = 0", 48);
+  assert.equal(keyed('gschoolVars', 'absence_count'), 7);
+  exec("glss['ghost_school'] = 1 & gt 'test_hallway' & gs 'test_jump', 48");
+  assert.equal(keyed('gschoolVars', 'absence_count'), 7);
+});
+test('suspended school days stay absences over a jump', () => {
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 107", 96), 9, 'still suspended');
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 102", 96), 7, 'suspended on Monday and Tuesday');
+  assert.equal(absences("hour = 7 & suspended['on'] = 1 & suspended['day'] = 107", 24 * 10), 10, 'suspended for a week');
+  assert.equal(absences("hour = 7 & gschoolVars['block'] = 1", 48), 7, 'expelled');
+});
+test('the sleep hook runs the dispatcher', () => {
+  setup("glss['ghost_school'] = 1");
+  exec("gs 'mod_glss_sleep', 'sleep', 'check_triggers'");
+  assert.equal(keyed('gschoolVars', 'last_attendance'), 100);
+});
+test('Learning Theories 202 question credits its own subject with intelligence', () => {
+  setup("week = 4 & university['enrolled_in_semester'] = 4 & $university['enrolled_in'] = 'teaching_studies' & glss['uni_participation'] = 1");
+  exec("gs 'mod_glss_uni_functions', 'credit_period', 'first'");
+  assert.equal(keyed('class', 'uni_teaching_studies_semester_4_learning theories 202_weekly_grade_gain'), 30);
+  assert.equal(keyed('class', 'uni_teaching_studies_semester_4_assessment 202_weekly_grade_gain'), 0);
+});
 test('core university modes and insufficient willpower', () => {
   for (const [mode, will, expected, cost] of [[0,100,20,6], [1,100,33,6], [2,100,10,0], [1,0,10,0]]) {
-    setup(`glss['uni_participation'] = ${mode} & pcs_willpwr = ${will}`);
+    setup(`glss['uni_participation'] = ${mode} & pcs_willpower = ${will}`);
     exec("gs 'mod_glss_uni_functions', 'credit_period', 'first' & gs 'mod_glss_uni_functions', 'credit_period', 'first'");
     assert.equal(uniGain('patient care 101'), expected);
-    assert.equal(value('pcs_willpwr'), will - cost);
+    assert.equal(value('pcs_willpower'), will - cost);
   }
 });
 test('ghost university credits each lecture once it starts and leaves later ones attendable', () => {

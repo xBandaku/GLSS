@@ -1,0 +1,7 @@
+# mod_glss_sleep
+!! mod_system calls this location from every sleep hook, where no location
+!! change happens and the dispatcher would not run by itself.
+
+gs 'mod_glss'
+
+--- mod_glss_sleep ---------------------------------
