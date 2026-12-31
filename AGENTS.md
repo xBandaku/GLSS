@@ -43,8 +43,8 @@ GLSS is a QSP mod for Girl Life: English Community Version, not a standalone app
 - Tests drive handlers directly with `gs`/`gt` and set `$onnewloc = 'mod_glss'` to simulate the dispatcher.
 - Fixtures stub `time`, `stat`, `money`, `food`, `uni_grounds`, `school_day`, and `school_grounds`; tests cannot
   catch upstream changes to those screens. A manual in-game playtest is still required.
-- Don't bump `@qsp/converters` casually: `automation.mjs` imports `dist/index.modern.js` by path, which 2.x's
-  exports-only layout breaks.
+- `automation.mjs` loads `@qsp/converters` and `@qsp/wasm-engine` through each package's `exports` map. Engine calls that
+  run game code are async; numeric reads use a `#` prefix so unset values come back as 0.
 
 ## Wiring
 
